@@ -1,0 +1,205 @@
+{
+  "slug": "school",
+  "name": "SchoolFox & WiBi",
+  "version": "1.1.0",
+  "description": "Read SchoolFox and WiBi (Wiener Bildungspost) school notices, teacher chats, and attachments, and confirm plain read receipts.",
+  "hosts": [
+    "api.schoolfox.com",
+    "getfile.foxeducation.com"
+  ],
+  "authPosts": [
+    "api.schoolfox.com/api/Users/login",
+    "api.schoolfox.com/api/2fa/login"
+  ],
+  "secrets": [
+    {
+      "key": "schoolfox_username",
+      "label": "SchoolFox email or username (optional)",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "schoolfox_password",
+      "label": "SchoolFox password (optional)",
+      "type": "password",
+      "required": false
+    },
+    {
+      "key": "schoolfox_totp",
+      "label": "SchoolFox 2FA TOTP secret (optional)",
+      "type": "totp",
+      "required": false
+    },
+    {
+      "key": "wibi_username",
+      "label": "WiBi email or username (optional)",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "wibi_password",
+      "label": "WiBi password (optional)",
+      "type": "password",
+      "required": false
+    },
+    {
+      "key": "wibi_totp",
+      "label": "WiBi 2FA TOTP secret (optional)",
+      "type": "totp",
+      "required": false
+    }
+  ],
+  "actions": [
+    {
+      "name": "accounts",
+      "access": "read",
+      "description": "List connected SchoolFox and WiBi accounts, their status, and discovered pupils and classes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "returns": "json"
+    },
+    {
+      "name": "messages",
+      "access": "read",
+      "description": "List school messages across connected accounts (read-only; never marks read or confirms). Filter by account/child, since date, unread/unconfirmed only, query text, and limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Account ID (schoolfox/wibi) or child name; omit for all"
+          },
+          "since": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "YYYY-MM-DD or ISO 8601 start date"
+          },
+          "unread": {
+            "type": "boolean",
+            "description": "Only unread or unconfirmed messages"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Filter by subject, sender, class, school, child, or text"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": "json"
+    },
+    {
+      "name": "conversations",
+      "access": "read",
+      "description": "List teacher chat conversations across connected accounts or read messages in one conversation by conversationId (read-only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Account ID (schoolfox/wibi) or child name; omit for all"
+          },
+          "conversationId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Conversation ID to read messages (omit to list conversations)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": "json"
+    },
+    {
+      "name": "read",
+      "access": "write",
+      "description": "Read one school message in full with attachments and auto-confirm a plain read receipt for the teacher. Never answers polls, forms, RSVPs, or text replies.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["messageId"],
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Account ID (schoolfox/wibi) or child name; omit to search all"
+          },
+          "messageId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "School message ID"
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": "json"
+    },
+    {
+      "name": "confirm",
+      "access": "write",
+      "description": "Acknowledge or mark read one school message for the teacher (idempotent). Refuses polls, surveys, event RSVPs, forms, or messages requiring text replies.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["messageId"],
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Account ID (schoolfox/wibi) or child name; omit to search all"
+          },
+          "messageId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "School message ID"
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": "json"
+    },
+    {
+      "name": "attachment",
+      "access": "read",
+      "description": "Download one message attachment as a binary file for saving into Memore documents via attachment_save.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["messageId", "attachmentName"],
+        "properties": {
+          "account": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Account ID (schoolfox/wibi) or child name; omit to search all"
+          },
+          "messageId": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "School message ID"
+          },
+          "attachmentName": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Exact attachment filename from read"
+          }
+        },
+        "additionalProperties": false
+      },
+      "returns": "file"
+    }
+  ],
+  "watch": {
+    "intervalMinutes": 150
+  }
+}
