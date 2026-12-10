@@ -1,0 +1,60 @@
+{
+  "id": "caldav-calendar",
+  "name": "CalDAV Calendar",
+  "version": "1.0.0",
+  "description": "Generic CalDAV calendar provider with Apple iCloud preset, Intl timezone bridge, and client-side RFC 5545 recurrence expansion.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/main.ts",
+    "src/provider.ts",
+    "src/caldav_client.ts",
+    "src/ical_engine.ts",
+    "src/handles.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "calendar@1"
+  ],
+  "capabilities": {
+    "calendar": [
+      "write",
+      "recurrence.write",
+      "alarms",
+      "availability",
+      "attendees.read",
+      "timezones"
+    ]
+  },
+  "hosts": [
+    "caldav.icloud.com:443",
+    "*.icloud.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "username",
+      "label": "Username / Apple ID",
+      "type": "text",
+      "mode": "process",
+      "required": true
+    },
+    {
+      "key": "app_password",
+      "label": "Password / App-specific password",
+      "type": "password",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "dependencies": {
+    "ical.js": "2.2.1",
+    "tsdav": "2.5.2"
+  },
+  "permissions": {
+    "allowEnv": true
+  },
+  "resources": {
+    "heapMb": 160,
+    "concurrency": 4
+  }
+}

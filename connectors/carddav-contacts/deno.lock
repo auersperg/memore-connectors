@@ -1,0 +1,16 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:libphonenumber-js@1.13.18": "1.13.18"
+  },
+  "npm": {
+    "libphonenumber-js@1.13.18": {
+      "integrity": "sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:libphonenumber-js@1.13.18"
+    ]
+  }
+}

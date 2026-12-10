@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.9
+
+      - name: Verify Deno version
+        run: deno --version
+
+      - name: Check catalog scripts and index freshness
+        run: |
+          deno check scripts/build_index.ts scripts/build_index_test.ts scripts/check_sdk_sync.ts
+          deno test scripts/build_index_test.ts
+          deno run --allow-read scripts/build_index.ts --check
+          deno run --allow-read scripts/check_sdk_sync.ts
+
+      - name: Check and test provider packages
+        run: |
+          set -euo pipefail
+          for pkg in 1password caldav-calendar carddav-contacts gmail google-calendar google-contacts imap-mail; do
+            echo "::group::$pkg"
+            (
+              cd "connectors/$pkg"
+              deno check --frozen $(find src test tests -name '*.ts' 2>/dev/null | sort)
+              deno test --frozen --no-prompt --allow-net=127.0.0.1 --allow-env --allow-sys=hostname
+            )
+            echo "::endgroup::"
+          done

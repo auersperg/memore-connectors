@@ -1,0 +1,10 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@googleapis/people": "npm:@googleapis/people@12.0.1",
+    "libphonenumber-js": "npm:libphonenumber-js@1.13.18"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "libphonenumber-js": "npm:libphonenumber-js@1.13.18"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  }
+}

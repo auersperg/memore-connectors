@@ -1,0 +1,60 @@
+{
+  "id": "gmail",
+  "name": "Gmail",
+  "version": "1.0.0",
+  "description": "Gmail provider implementing mail@1 and watch@1 via @googleapis/gmail.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/errors.ts",
+    "src/main.ts",
+    "src/mime.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "mail@1",
+    "watch@1"
+  ],
+  "capabilities": {
+    "mail": [
+      "send",
+      "drafts",
+      "move",
+      "flags",
+      "archive",
+      "attachments_read",
+      "attachments_send",
+      "threading",
+      "labels",
+      "watch"
+    ]
+  },
+  "hosts": [
+    "gmail.googleapis.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "access_token",
+      "label": "Google OAuth access token",
+      "type": "oauth",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "oauth": {
+    "provider": "google",
+    "scopes": [
+      "https://www.googleapis.com/auth/gmail.modify"
+    ],
+    "pkce": true
+  },
+  "dependencies": {
+    "@googleapis/gmail": "22.1.0"
+  },
+  "permissions": {
+    "allowEnv": true
+  },
+  "watch": {
+    "intervalMinutes": 3
+  }
+}

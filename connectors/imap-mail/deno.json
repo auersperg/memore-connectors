@@ -1,0 +1,19 @@
+{
+  "nodeModulesDir": "none",
+  "compilerOptions": {
+    "strict": true
+  },
+  "imports": {
+    "imapflow": "npm:imapflow@2.12.2",
+    "mailparser": "npm:mailparser@3.15.2",
+    "nodemailer": "npm:nodemailer@10.6.5"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  },
+  "tasks": {
+    "check": "deno check src/main.ts src/imap_client.ts src/compose.ts src/text.ts src/errors.ts src/types.ts tests/mail_test.ts",
+    "lint": "deno lint src/ tests/",
+    "test": "deno test --no-prompt --allow-net=127.0.0.1 --allow-sys=hostname --allow-env tests/mail_test.ts"
+  }
+}

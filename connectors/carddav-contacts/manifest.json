@@ -1,0 +1,59 @@
+{
+  "id": "carddav-contacts",
+  "name": "CardDAV Contacts",
+  "version": "1.0.0",
+  "description": "Generic CardDAV contacts provider with Apple iCloud preset and lossless RFC 2426 vCard 3.0 round-trip.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/carddav.ts",
+    "src/error.ts",
+    "src/fold.ts",
+    "src/main.ts",
+    "src/types.ts",
+    "src/vcard.ts",
+    "src/xml.ts"
+  ],
+  "implements": [
+    "contacts@1"
+  ],
+  "capabilities": {
+    "contacts": [
+      "write",
+      "groups",
+      "photos",
+      "batch",
+      "restore",
+      "etag",
+      "phone_normalization",
+      "raw:vcard3"
+    ]
+  },
+  "hosts": [
+    "contacts.icloud.com:443",
+    "*.icloud.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "username",
+      "label": "CardDAV Username / Apple ID",
+      "type": "text",
+      "mode": "process",
+      "required": true
+    },
+    {
+      "key": "app_password",
+      "label": "App-Specific Password",
+      "type": "password",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "dependencies": {
+    "libphonenumber-js": "1.13.18"
+  },
+  "resources": {
+    "heapMb": 160,
+    "concurrency": 4
+  }
+}

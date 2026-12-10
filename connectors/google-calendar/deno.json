@@ -1,0 +1,9 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@googleapis/calendar": "npm:@googleapis/calendar@20.2.0"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  }
+}

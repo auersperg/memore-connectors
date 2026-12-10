@@ -1,0 +1,10 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "ical.js": "npm:ical.js@2.2.1",
+    "tsdav": "npm:tsdav@2.5.2"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  }
+}

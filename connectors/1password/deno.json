@@ -1,0 +1,12 @@
+{
+  "imports": {
+    "@1password/sdk": "npm:@1password/sdk@0.6.0"
+  },
+  "tasks": {
+    "check": "deno check src/main.ts test/main_test.ts test/contract_compat_test.ts test/parity_entry.ts",
+    "test": "deno test --no-prompt test/main_test.ts test/contract_compat_test.ts"
+  },
+  "compilerOptions": {
+    "strict": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "google-calendar",
+  "name": "Google Calendar",
+  "version": "1.0.0",
+  "description": "Google Calendar provider implementing calendar@1 via @googleapis/calendar.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/errors.ts",
+    "src/main.ts",
+    "src/time.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "calendar@1"
+  ],
+  "capabilities": {
+    "calendar": [
+      "write",
+      "recurrence_edit",
+      "alarms",
+      "availability",
+      "attendees_read",
+      "time_zones"
+    ]
+  },
+  "hosts": [
+    "www.googleapis.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "access_token",
+      "label": "Google OAuth access token",
+      "type": "oauth",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "oauth": {
+    "provider": "google",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar"
+    ],
+    "pkce": true
+  },
+  "dependencies": {
+    "@googleapis/calendar": "20.2.0"
+  },
+  "permissions": {
+    "allowEnv": true
+  }
+}

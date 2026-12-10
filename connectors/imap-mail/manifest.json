@@ -1,0 +1,69 @@
+{
+  "id": "imap-mail",
+  "name": "IMAP/SMTP Mail",
+  "version": "1.0.0",
+  "description": "Generic IMAP (993 TLS) and SMTP (587 STARTTLS) mail provider with iCloud preset and read-only inbox watch.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/main.ts",
+    "src/imap_client.ts",
+    "src/compose.ts",
+    "src/text.ts",
+    "src/errors.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "mail@1",
+    "watch@1"
+  ],
+  "capabilities": {
+    "mail": [
+      "send",
+      "drafts",
+      "move",
+      "flags",
+      "archive",
+      "attachments.read",
+      "attachments.send",
+      "threading",
+      "watch"
+    ]
+  },
+  "hosts": [
+    "imap.mail.me.com:993",
+    "smtp.mail.me.com:587"
+  ],
+  "secrets": [
+    {
+      "key": "username",
+      "label": "Email address or IMAP username",
+      "type": "text",
+      "mode": "process",
+      "required": true
+    },
+    {
+      "key": "app_password",
+      "label": "Password or app-specific password",
+      "type": "password",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "dependencies": {
+    "imapflow": "2.12.2",
+    "mailparser": "3.15.2",
+    "nodemailer": "10.6.5"
+  },
+  "permissions": {
+    "allowEnv": true,
+    "allowSysHostname": true
+  },
+  "watch": {
+    "intervalMinutes": 3
+  },
+  "resources": {
+    "heapMb": 192,
+    "concurrency": 2
+  }
+}

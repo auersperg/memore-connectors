@@ -1,0 +1,10 @@
+{
+  "name": "@memore/provider-sdk-contracts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "contract:generate": "bun scripts/generate-contracts.ts",
+    "contract:check": "bun scripts/generate-contracts.ts --check"
+  }
+}

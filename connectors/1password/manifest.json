@@ -1,0 +1,55 @@
+{
+  "id": "1password",
+  "name": "1Password",
+  "version": "1.0.0",
+  "description": "1Password Service Account vault provider via @1password/sdk (WASM).",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/client.ts",
+    "src/errors.ts",
+    "src/fold.ts",
+    "src/main.ts",
+    "src/mapping.ts",
+    "src/password.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "vault@1"
+  ],
+  "capabilities": {
+    "vault": [
+      "write",
+      "otp",
+      "archive",
+      "generate_password",
+      "sections",
+      "tags"
+    ]
+  },
+  "hosts": [
+    "*.1password.com:443",
+    "*.1password.eu:443",
+    "*.1password.ca:443",
+    "*.1passwordservices.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "token",
+      "label": "1Password service account token",
+      "type": "password",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "dependencies": {
+    "@1password/sdk": "0.6.0"
+  },
+  "permissions": {
+    "allowReadWasm": "deno_dir/npm/registry.npmjs.org/@1password/sdk-core/0.6.0/nodejs/core_bg.wasm"
+  },
+  "resources": {
+    "heapMb": 160,
+    "concurrency": 4
+  }
+}

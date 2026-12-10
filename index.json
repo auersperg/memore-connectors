@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "connectors": [
+    {
+      "id": "1password",
+      "kind": "provider",
+      "name": "1Password",
+      "version": "1.0.0",
+      "summary": "Connect a 1Password service account to browse vaults, manage items, and reveal secrets or OTP codes on request.",
+      "categories": [
+        "vault"
+      ],
+      "path": "connectors/1password",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/client.ts",
+        "src/errors.ts",
+        "src/fold.ts",
+        "src/main.ts",
+        "src/mapping.ts",
+        "src/password.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "650fdc3f260790abd9be59346d69b96dbd28aa82ec9d88e09432538314e118a8",
+      "presets": []
+    },
+    {
+      "id": "caldav-calendar",
+      "kind": "provider",
+      "name": "CalDAV Calendar",
+      "version": "1.0.0",
+      "summary": "Connect Apple iCloud or any CalDAV calendar to read, create, update, and delete events.",
+      "categories": [
+        "calendar"
+      ],
+      "path": "connectors/caldav-calendar",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/caldav_client.ts",
+        "src/handles.ts",
+        "src/ical_engine.ts",
+        "src/main.ts",
+        "src/provider.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "2a0ed3022b22cd14e3ece198f41c8bfea46790279801a024066fa5189e1381f0",
+      "presets": [
+        "icloud",
+        "generic"
+      ]
+    },
+    {
+      "id": "carddav-contacts",
+      "kind": "provider",
+      "name": "CardDAV Contacts",
+      "version": "1.0.0",
+      "summary": "Connect Apple iCloud or any CardDAV address book to search, edit, and organize contacts and groups.",
+      "categories": [
+        "contacts"
+      ],
+      "path": "connectors/carddav-contacts",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/carddav.ts",
+        "src/error.ts",
+        "src/fold.ts",
+        "src/main.ts",
+        "src/types.ts",
+        "src/vcard.ts",
+        "src/xml.ts"
+      ],
+      "sourceSha256": "4de557bd3e6ad30ed01bc62c6deecbadacde0ead73957f14d48622e36f088e16",
+      "presets": [
+        "icloud",
+        "generic"
+      ]
+    },
+    {
+      "id": "gmail",
+      "kind": "provider",
+      "name": "Gmail",
+      "version": "1.0.0",
+      "summary": "Connect Gmail via OAuth to search, read, draft, send, label, and watch email.",
+      "categories": [
+        "mail",
+        "watch"
+      ],
+      "path": "connectors/gmail",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/errors.ts",
+        "src/main.ts",
+        "src/mime.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "b103ea0017509ac9c2af901780aec1aea7f4c82f10f9c5652e9c5ea0be667468",
+      "presets": []
+    },
+    {
+      "id": "google-calendar",
+      "kind": "provider",
+      "name": "Google Calendar",
+      "version": "1.0.0",
+      "summary": "Connect Google Calendar via OAuth to view, create, update, and delete events.",
+      "categories": [
+        "calendar"
+      ],
+      "path": "connectors/google-calendar",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/errors.ts",
+        "src/main.ts",
+        "src/time.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "9b37ebdad85483aacb85c8defcf204bbd20d228e89eb9cea460f993f2b6750d9",
+      "presets": []
+    },
+    {
+      "id": "google-contacts",
+      "kind": "provider",
+      "name": "Google Contacts",
+      "version": "1.0.0",
+      "summary": "Connect Google Contacts via OAuth to search, edit, and organize contacts and groups.",
+      "categories": [
+        "contacts"
+      ],
+      "path": "connectors/google-contacts",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/errors.ts",
+        "src/main.ts",
+        "src/mapper.ts",
+        "src/phones.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "d8ac5e431b42d35e6df0454ba2d43ece746db07c2ee4ace3a371c577dbaad3c1",
+      "presets": []
+    },
+    {
+      "id": "imap-mail",
+      "kind": "provider",
+      "name": "IMAP/SMTP Mail",
+      "version": "1.0.0",
+      "summary": "Connect Apple iCloud Mail or any IMAP/SMTP server to search, read, draft, send, and watch email.",
+      "categories": [
+        "mail",
+        "watch"
+      ],
+      "path": "connectors/imap-mail",
+      "files": [
+        "manifest.json",
+        "deno.json",
+        "deno.lock",
+        "src/compose.ts",
+        "src/errors.ts",
+        "src/imap_client.ts",
+        "src/main.ts",
+        "src/text.ts",
+        "src/types.ts"
+      ],
+      "sourceSha256": "1361c8db627965384d5fcf8065a8821d6ab9399cb1b5fec6ad613a9544f43b90",
+      "presets": [
+        "icloud",
+        "generic"
+      ]
+    },
+    {
+      "id": "school",
+      "kind": "custom",
+      "name": "SchoolFox & WiBi",
+      "version": "1.1.0",
+      "summary": "Read SchoolFox and WiBi school notices, teacher chats, and attachments, and confirm plain read receipts.",
+      "categories": [
+        "custom"
+      ],
+      "path": "connectors/school",
+      "files": [
+        "manifest.json",
+        "connector.js"
+      ],
+      "sourceSha256": "78bc6383d2e66a67901e5175aaa07720b490e0469d2c59d29ff22f92865be90d",
+      "presets": []
+    }
+  ]
+}

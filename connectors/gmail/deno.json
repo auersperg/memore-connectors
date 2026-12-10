@@ -1,0 +1,9 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "@googleapis/gmail": "npm:@googleapis/gmail@22.1.0"
+  },
+  "lock": {
+    "path": "./deno.lock"
+  }
+}

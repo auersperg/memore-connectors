@@ -1,0 +1,55 @@
+{
+  "id": "google-contacts",
+  "name": "Google Contacts",
+  "version": "1.0.0",
+  "description": "Google Contacts provider implementing contacts@1 via @googleapis/people.",
+  "runtime": "deno-v1",
+  "entry": "src/main.ts",
+  "files": [
+    "src/errors.ts",
+    "src/main.ts",
+    "src/mapper.ts",
+    "src/phones.ts",
+    "src/types.ts"
+  ],
+  "implements": [
+    "contacts@1"
+  ],
+  "capabilities": {
+    "contacts": [
+      "write",
+      "groups",
+      "photos",
+      "batch_update",
+      "restore",
+      "etag",
+      "phone_normalization"
+    ]
+  },
+  "hosts": [
+    "people.googleapis.com:443"
+  ],
+  "secrets": [
+    {
+      "key": "access_token",
+      "label": "Google OAuth access token",
+      "type": "oauth",
+      "mode": "process",
+      "required": true
+    }
+  ],
+  "oauth": {
+    "provider": "google",
+    "scopes": [
+      "https://www.googleapis.com/auth/contacts"
+    ],
+    "pkce": true
+  },
+  "dependencies": {
+    "@googleapis/people": "12.0.1",
+    "libphonenumber-js": "1.13.18"
+  },
+  "permissions": {
+    "allowEnv": true
+  }
+}
