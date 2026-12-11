@@ -1,0 +1,486 @@
+[
+  {
+    "name": "verify succeeds against Connect /v1/vaults",
+    "call": { "kind": "verify", "name": "verify" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-verify-ok"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [{ "id": "vlt_family_01", "name": "Family" }]
+        }
+      }
+    ],
+    "expect": { "writes": [], "notifications": [] }
+  },
+  {
+    "name": "verify returns UNAUTHORIZED on 401",
+    "call": { "kind": "verify", "name": "verify" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-verify-401"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-bad" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
+        "response": {
+          "status": 401,
+          "headers": { "content-type": "application/json" },
+          "json": { "status": 401, "message": "Invalid bearer token" }
+        }
+      }
+    ],
+    "expect": { "error": { "code": "UNAUTHORIZED" } }
+  },
+  {
+    "name": "vaults lists accessible vaults",
+    "call": { "kind": "op", "name": "vault@1.vaults" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-vaults"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [
+            { "id": "vlt_family_01", "name": "Family" },
+            { "id": "vlt_work_02", "name": "Work" }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "vaults": [
+          { "id": "vlt_family_01", "name": "Family" },
+          { "id": "vlt_work_02", "name": "Work" }
+        ]
+      }
+    }
+  },
+  {
+    "name": "items filters active entries with German umlaut query folding and truncation",
+    "call": { "kind": "op", "name": "vault@1.items" },
+    "input": { "vaultId": "vlt_family_01", "query": "Mueller", "limit": 1 },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-items"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [
+            {
+              "id": "itm_archived",
+              "title": "Müller Archived",
+              "vault": { "id": "vlt_family_01" },
+              "category": "LOGIN",
+              "state": "ARCHIVED"
+            },
+            {
+              "id": "itm_secondary",
+              "title": "Pharmacy Portal",
+              "vault": { "id": "vlt_family_01" },
+              "category": "LOGIN",
+              "tags": ["mueller"]
+            },
+            {
+              "id": "itm_primary",
+              "title": "Müller Portal",
+              "vault": { "id": "vlt_family_01" },
+              "category": "LOGIN",
+              "urls": [{ "href": "https://mueller.example.org", "primary": true }],
+              "tags": ["health"]
+            }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "items": [
+          {
+            "id": "itm_primary",
+            "vaultId": "vlt_family_01",
+            "title": "Müller Portal",
+            "category": "LOGIN",
+            "urls": ["https://mueller.example.org"],
+            "tags": ["health"]
+          }
+        ],
+        "truncated": true
+      }
+    }
+  },
+  {
+    "name": "item returns metadata only with all secret values stripped",
+    "call": { "kind": "op", "name": "vault@1.item" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-item"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_primary",
+            "title": "Müller Portal",
+            "vault": { "id": "vlt_family_01" },
+            "category": "LOGIN",
+            "urls": [{ "href": "https://mueller.example.org", "primary": true }],
+            "tags": ["health"],
+            "sections": [{ "id": "sec_1", "label": "Recovery" }],
+            "fields": [
+              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "alice@example.org" },
+              { "id": "password", "type": "CONCEALED", "purpose": "PASSWORD", "label": "password", "value": "MUST_NOT_APPEAR" },
+              { "id": "otp_1", "type": "OTP", "label": "one-time password", "totp": "998877", "value": "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP" },
+              { "id": "rec_1", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_1" }, "value": "BACKUP_SECRET" }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "itm_primary",
+        "vaultId": "vlt_family_01",
+        "title": "Müller Portal",
+        "category": "LOGIN",
+        "fields": [
+          { "id": "username", "label": "username", "section": null, "kind": "STRING", "concealed": false },
+          { "id": "password", "label": "password", "section": null, "kind": "CONCEALED", "concealed": true },
+          { "id": "otp_1", "label": "one-time password", "section": null, "kind": "OTP", "concealed": true },
+          { "id": "rec_1", "label": "backup code", "section": "Recovery", "kind": "CONCEALED", "concealed": true }
+        ],
+        "urls": ["https://mueller.example.org"],
+        "tags": ["health"]
+      }
+    }
+  },
+  {
+    "name": "reveal returns exactly one requested field with section disambiguation",
+    "call": { "kind": "op", "name": "vault@1.reveal" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary", "field": "backup code", "section": "Recovery" },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-reveal"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_primary",
+            "title": "Müller Portal",
+            "vault": { "id": "vlt_family_01" },
+            "category": "LOGIN",
+            "sections": [
+              { "id": "sec_1", "label": "Recovery" },
+              { "id": "sec_2", "label": "Other" }
+            ],
+            "fields": [
+              { "id": "rec_1", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_1" }, "value": "REC-1111" },
+              { "id": "rec_2", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_2" }, "value": "OTH-2222" }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": { "field": "backup code", "value": "REC-1111" }
+    }
+  },
+  {
+    "name": "otp returns precomputed Connect totp with slot expiry",
+    "call": { "kind": "op", "name": "vault@1.otp" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
+    "env": {
+      "now": "2026-12-10T08:00:10Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-otp-precomputed"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_primary",
+            "title": "Müller Portal",
+            "vault": { "id": "vlt_family_01" },
+            "category": "LOGIN",
+            "fields": [
+              { "id": "otp_1", "type": "OTP", "label": "one-time password", "totp": "654321" }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": { "code": "654321", "expiresAt": "2026-12-10T08:00:30Z" }
+    }
+  },
+  {
+    "name": "otp computes RFC 6238 TOTP from otpauth URI when Connect omits totp",
+    "call": { "kind": "op", "name": "vault@1.otp" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
+    "env": {
+      "now": "1970-01-01T00:00:59Z",
+      "timeZone": "UTC",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-otp-rfc6238"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_primary",
+            "title": "RFC Test",
+            "vault": { "id": "vlt_family_01" },
+            "category": "LOGIN",
+            "fields": [
+              {
+                "id": "otp_1",
+                "type": "OTP",
+                "label": "totp",
+                "value": "otpauth://totp/Test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&digits=8&period=30"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": { "code": "94287082", "expiresAt": "1970-01-01T00:01:00Z" }
+    }
+  },
+  {
+    "name": "create creates item with sections and tags",
+    "call": { "kind": "op", "name": "vault@1.create" },
+    "input": {
+      "vaultId": "vlt_family_01",
+      "title": "ISP Router",
+      "category": "login",
+      "username": "admin",
+      "password": "synthetic-initial-password",
+      "urls": ["https://router.example.org"],
+      "tags": ["home"],
+      "fields": [{ "label": "pin", "value": "4321", "section": "Hardware", "concealed": true }]
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-create"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://connect.example.org/v1/vaults/vlt_family_01/items",
+          "json": {
+            "vault": { "id": "vlt_family_01" },
+            "title": "ISP Router",
+            "category": "LOGIN",
+            "fields": [
+              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" },
+              { "id": "password", "type": "CONCEALED", "purpose": "PASSWORD", "label": "password", "value": "synthetic-initial-password" },
+              { "id": "field_1", "type": "CONCEALED", "label": "pin", "value": "4321", "section": { "id": "section_1" } }
+            ],
+            "sections": [{ "id": "section_1", "label": "Hardware" }],
+            "urls": [{ "label": "website", "primary": true, "href": "https://router.example.org" }],
+            "tags": ["home"]
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": { "id": "itm_created_01", "vault": { "id": "vlt_family_01" }, "title": "ISP Router" }
+        }
+      }
+    ],
+    "expect": {
+      "output": { "id": "itm_created_01", "vaultId": "vlt_family_01" }
+    }
+  },
+  {
+    "name": "update patches existing item preserving untouched fields",
+    "call": { "kind": "op", "name": "vault@1.update" },
+    "input": {
+      "vaultId": "vlt_family_01",
+      "itemId": "itm_created_01",
+      "title": "ISP Router Updated",
+      "tags": ["home", "network"]
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-update"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_created_01",
+            "vault": { "id": "vlt_family_01" },
+            "title": "ISP Router",
+            "category": "LOGIN",
+            "tags": ["home"],
+            "sections": [],
+            "fields": [
+              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" }
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01",
+          "json": {
+            "id": "itm_created_01",
+            "vault": { "id": "vlt_family_01" },
+            "title": "ISP Router Updated",
+            "category": "LOGIN",
+            "tags": ["home", "network"],
+            "sections": [],
+            "fields": [
+              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" }
+            ]
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": { "id": "itm_created_01", "vault": { "id": "vlt_family_01" } }
+        }
+      }
+    ],
+    "expect": {
+      "output": { "id": "itm_created_01", "vaultId": "vlt_family_01" }
+    }
+  },
+  {
+    "name": "update refuses passkey item with CONFLICT",
+    "call": { "kind": "op", "name": "vault@1.update" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_passkey", "title": "Renamed" },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-update-passkey"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_passkey" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "itm_passkey",
+            "vault": { "id": "vlt_family_01" },
+            "title": "GitHub",
+            "category": "LOGIN",
+            "fields": [{ "id": "pk_1", "type": "PASSKEY", "label": "passkey", "value": "" }]
+          }
+        }
+      }
+    ],
+    "expect": { "error": { "code": "CONFLICT" } }
+  },
+  {
+    "name": "archive archives item reversibly",
+    "call": { "kind": "op", "name": "vault@1.archive" },
+    "input": { "vaultId": "vlt_family_01", "itemId": "itm_created_01" },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-1p-archive"
+    },
+    "settings": { "connectHost": "connect.example.org" },
+    "secrets": { "token": "canary-connect-token-0001" },
+    "http": [
+      {
+        "request": { "method": "DELETE", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01" },
+        "response": { "status": 204 }
+      }
+    ],
+    "expect": { "output": { "archived": true } }
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "id": "1password",
+  "version": "2.0.0",
+  "api": 1,
+  "name": "1Password",
+  "summary": "1Password vault via Connect REST API: metadata reads (values stripped), single-field reveal/OTP, create, update, archive.",
+  "license": "Apache-2.0",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "vault@1": {
+      "ops": [
+        "vaults",
+        "items",
+        "item",
+        "create",
+        "update",
+        "archive",
+        "reveal",
+        "otp"
+      ],
+      "features": [
+        "generate_password",
+        "sections",
+        "tags"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "connectHost": {
+        "type": "string",
+        "format": "hostname",
+        "title": "1Password Connect server hostname",
+        "description": "HTTPS hostname of your 1Password Connect server (port 443)."
+      }
+    },
+    "required": [
+      "connectHost"
+    ],
+    "additionalProperties": false
+  },
+  "secrets": {
+    "token": {
+      "label": "1Password Connect access token",
+      "kind": "password",
+      "exposed": true
+    }
+  },
+  "egress": [
+    {
+      "host": "@connectHost"
+    }
+  ],
+  "hooks": [
+    "verify"
+  ]
+}
