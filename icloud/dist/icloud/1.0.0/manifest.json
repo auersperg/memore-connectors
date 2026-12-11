@@ -1,0 +1,165 @@
+{
+  "id": "icloud",
+  "version": "1.0.0",
+  "api": 1,
+  "name": "Apple iCloud",
+  "summary": "Unified Apple iCloud Calendar, Contacts, and Mail using one app-specific password.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/auersperg/memore-connectors",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "calendar@1": {
+      "ops": [
+        "calendars",
+        "events",
+        "event",
+        "create",
+        "update",
+        "delete"
+      ],
+      "features": [
+        "recurrence_edit",
+        "alarms",
+        "attendees_read",
+        "availability",
+        "time_zones"
+      ]
+    },
+    "contacts@1": {
+      "ops": [
+        "books",
+        "search",
+        "get",
+        "groups_list",
+        "groups_members",
+        "create",
+        "update",
+        "batch_update",
+        "groups_create",
+        "groups_rename",
+        "groups_delete",
+        "groups_add_members",
+        "groups_remove_members",
+        "delete",
+        "restore"
+      ],
+      "features": [
+        "photos",
+        "etag",
+        "phone_normalization",
+        "raw_vcard3"
+      ]
+    },
+    "mail@1": {
+      "ops": [
+        "mailboxes",
+        "search",
+        "read",
+        "attachment",
+        "draft",
+        "move",
+        "flag",
+        "archive",
+        "send"
+      ],
+      "features": [
+        "attachments_send",
+        "threading"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "fromAddress": {
+        "type": "string",
+        "format": "email",
+        "title": "iCloud email address (for sending mail)"
+      },
+      "fromName": {
+        "type": "string",
+        "maxLength": 120,
+        "title": "Sender display name (optional)"
+      },
+      "saveSentCopy": {
+        "type": "boolean",
+        "default": true,
+        "title": "Save sent copy to Sent Messages"
+      }
+    },
+    "additionalProperties": false
+  },
+  "secrets": {
+    "username": {
+      "label": "Apple ID email",
+      "kind": "text",
+      "use": [
+        {
+          "host": "*.icloud.com",
+          "in": "header",
+          "name": "authorization"
+        },
+        {
+          "host": "imap.mail.me.com",
+          "in": "socket"
+        },
+        {
+          "host": "smtp.mail.me.com",
+          "in": "socket"
+        }
+      ]
+    },
+    "password": {
+      "label": "App-specific password",
+      "kind": "password",
+      "use": [
+        {
+          "host": "*.icloud.com",
+          "in": "header",
+          "name": "authorization"
+        },
+        {
+          "host": "imap.mail.me.com",
+          "in": "socket"
+        },
+        {
+          "host": "smtp.mail.me.com",
+          "in": "socket"
+        }
+      ]
+    }
+  },
+  "egress": [
+    {
+      "host": "*.icloud.com",
+      "reads": [
+        "PROPFIND /*",
+        "REPORT /*"
+      ]
+    },
+    {
+      "host": "imap.mail.me.com",
+      "ports": [
+        993
+      ]
+    },
+    {
+      "host": "smtp.mail.me.com",
+      "ports": [
+        587
+      ]
+    }
+  ],
+  "jobs": {
+    "watch": {
+      "every": 3,
+      "optional": true,
+      "timely": true
+    }
+  },
+  "hooks": [
+    "verify"
+  ]
+}

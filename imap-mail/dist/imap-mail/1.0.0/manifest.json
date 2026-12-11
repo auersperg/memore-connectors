@@ -1,0 +1,121 @@
+{
+  "id": "imap-mail",
+  "version": "1.0.0",
+  "api": 1,
+  "name": "IMAP/SMTP Mail",
+  "summary": "Generic IMAP (993 TLS) and SMTP (587 STARTTLS) mail connector with inbox watch.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/auersperg/memore-connectors",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "mail@1": {
+      "ops": [
+        "mailboxes",
+        "search",
+        "read",
+        "attachment",
+        "draft",
+        "move",
+        "flag",
+        "archive",
+        "send"
+      ],
+      "features": [
+        "attachments_send",
+        "threading"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "imapHost": {
+        "type": "string",
+        "format": "hostname",
+        "title": "IMAP server host"
+      },
+      "smtpHost": {
+        "type": "string",
+        "format": "hostname",
+        "title": "SMTP server host"
+      },
+      "fromAddress": {
+        "type": "string",
+        "format": "email",
+        "title": "Sender email address"
+      },
+      "fromName": {
+        "type": "string",
+        "maxLength": 120,
+        "title": "Sender display name (optional)"
+      },
+      "saveSentCopy": {
+        "type": "boolean",
+        "default": true,
+        "title": "Save sent copy to Sent folder"
+      }
+    },
+    "required": [
+      "imapHost",
+      "smtpHost",
+      "fromAddress"
+    ],
+    "additionalProperties": false
+  },
+  "secrets": {
+    "username": {
+      "label": "Email address or username",
+      "kind": "text",
+      "use": [
+        {
+          "host": "@imapHost",
+          "in": "socket"
+        },
+        {
+          "host": "@smtpHost",
+          "in": "socket"
+        }
+      ]
+    },
+    "password": {
+      "label": "Password or app-specific password",
+      "kind": "password",
+      "use": [
+        {
+          "host": "@imapHost",
+          "in": "socket"
+        },
+        {
+          "host": "@smtpHost",
+          "in": "socket"
+        }
+      ]
+    }
+  },
+  "egress": [
+    {
+      "host": "@imapHost",
+      "ports": [
+        993
+      ]
+    },
+    {
+      "host": "@smtpHost",
+      "ports": [
+        587
+      ]
+    }
+  ],
+  "jobs": {
+    "watch": {
+      "every": 3,
+      "optional": true,
+      "timely": true
+    }
+  },
+  "hooks": [
+    "verify"
+  ]
+}

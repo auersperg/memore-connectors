@@ -1,0 +1,678 @@
+[
+  {
+    "name": "imap-mailboxes",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.mailboxes"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-mbx-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "recv": "* PREAUTH [CAPABILITY IMAP4rev1 MOVE] Ready\r\n"
+          },
+          {
+            "send": "A1 LIST \"\" \"*\"\r\n"
+          },
+          {
+            "recv": "* LIST (\\HasNoChildren) \"/\" \"INBOX\"\r\n"
+          },
+          {
+            "recv": "* LIST (\\Archive \\HasNoChildren) \"/\" \"Archive\"\r\n"
+          },
+          {
+            "recv": "* LIST (\\Drafts \\HasNoChildren) \"/\" \"Drafts\"\r\n"
+          },
+          {
+            "recv": "A1 OK LIST completed\r\n"
+          },
+          {
+            "send": "A2 LOGOUT\r\n"
+          },
+          {
+            "recv": "A2 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "mailboxes": [
+          {
+            "id": "INBOX",
+            "name": "INBOX",
+            "specialUse": "inbox"
+          },
+          {
+            "id": "Archive",
+            "name": "Archive",
+            "specialUse": "archive"
+          },
+          {
+            "id": "Drafts",
+            "name": "Drafts",
+            "specialUse": "drafts"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "imap-search-unseen",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.search"
+    },
+    "input": {
+      "mailboxId": "INBOX",
+      "unseen": true,
+      "limit": 10
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-srch-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 EXAMINE \"INBOX\"\r\n"
+          },
+          {
+            "recv": "A1 OK [READ-ONLY] EXAMINE completed\r\n"
+          },
+          {
+            "send": "A2 UID SEARCH UNSEEN\r\n"
+          },
+          {
+            "recv": "* SEARCH 101\r\n"
+          },
+          {
+            "recv": "A2 OK SEARCH completed\r\n"
+          },
+          {
+            "send": "A3 UID FETCH 101 (UID FLAGS BODYSTRUCTURE BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT DATE MESSAGE-ID)])\r\n"
+          },
+          {
+            "recv": "* 1 FETCH (UID 101 FLAGS () BODYSTRUCTURE ((\"TEXT\" \"PLAIN\" NIL NIL NIL \"7BIT\" 40 2)(\"TEXT\" \"PLAIN\" (\"NAME\" \"receipt.txt\") NIL NIL \"BASE64\" 32 1 NIL (\"ATTACHMENT\" (\"FILENAME\" \"receipt.txt\"))) \"MIXED\") BODY[HEADER.FIELDS (FROM TO SUBJECT DATE MESSAGE-ID)] {181}\r\nFrom: Office <office@example.com>\r\nTo: alice@example.com\r\nSubject: =?UTF-8?B?VGF4IHJlY2VpcHQgMjAyNg==?=\r\nDate: Thu, 10 Dec 2026 07:55:00 +0000\r\nMessage-ID: <msg-101@example.com>\r\n\r\n)\r\n"
+          },
+          {
+            "recv": "A3 OK FETCH completed\r\n"
+          },
+          {
+            "send": "A4 LOGOUT\r\n"
+          },
+          {
+            "recv": "A4 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "messages": [
+          {
+            "id": "WyJJTkJPWCIsMTAxXQ",
+            "mailboxId": "INBOX",
+            "threadId": "<msg-101@example.com>",
+            "subject": "Tax receipt 2026",
+            "from": "Office <office@example.com>",
+            "to": [
+              "alice@example.com"
+            ],
+            "date": "2026-12-10T07:55:00.000Z",
+            "seen": false,
+            "flagged": false,
+            "hasAttachments": true
+          }
+        ],
+        "cursor": null,
+        "truncated": false
+      }
+    }
+  },
+  {
+    "name": "imap-read-multipart-and-redact",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.read"
+    },
+    "input": {
+      "messageId": "WyJJTkJPWCIsMTAxXQ",
+      "maxChars": 8000
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-read-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 EXAMINE \"INBOX\"\r\n"
+          },
+          {
+            "recv": "A1 OK [READ-ONLY] EXAMINE completed\r\n"
+          },
+          {
+            "send": "A2 UID FETCH 101 (UID FLAGS BODY.PEEK[])\r\n"
+          },
+          {
+            "recv": "* 1 FETCH (UID 101 FLAGS (\\Seen) BODY[] {539}\r\nFrom: Office <office@example.com>\r\nTo: alice@example.com\r\nSubject: Tax receipt with file\r\nDate: Thu, 10 Dec 2026 07:55:00 +0000\r\nMessage-ID: <msg-101@example.com>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"bnd1\"\r\n\r\n--bnd1\r\nContent-Type: text/plain; charset=\"utf-8\"\r\n\r\nHello Alice, secret canary-mail-password-9999 attached.\r\n--bnd1\r\nContent-Type: text/plain; name=\"receipt.txt\"\r\nContent-Disposition: attachment; filename=\"receipt.txt\"\r\nContent-Transfer-Encoding: base64\r\n\r\nSW52b2ljZSAjNDIgdG90YWwgMTIwIEVVUg==\r\n--bnd1--\r\n)\r\n"
+          },
+          {
+            "recv": "A2 OK FETCH completed\r\n"
+          },
+          {
+            "send": "A3 LOGOUT\r\n"
+          },
+          {
+            "recv": "A3 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "WyJJTkJPWCIsMTAxXQ",
+        "mailboxId": "INBOX",
+        "threadId": "<msg-101@example.com>",
+        "subject": "Tax receipt with file",
+        "from": "Office <office@example.com>",
+        "to": [
+          "alice@example.com"
+        ],
+        "date": "2026-12-10T07:55:00.000Z",
+        "seen": true,
+        "flagged": false,
+        "text": "Hello Alice, secret [redacted] attached.",
+        "truncated": false,
+        "attachments": [
+          {
+            "id": "att-0",
+            "name": "receipt.txt",
+            "type": "text/plain",
+            "size": 25
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "imap-attachment-download",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.attachment"
+    },
+    "input": {
+      "messageId": "WyJJTkJPWCIsMTAxXQ",
+      "attachmentId": "att-0"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-att-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 EXAMINE \"INBOX\"\r\n"
+          },
+          {
+            "recv": "A1 OK [READ-ONLY] EXAMINE completed\r\n"
+          },
+          {
+            "send": "A2 UID FETCH 101 (UID BODY.PEEK[])\r\n"
+          },
+          {
+            "recv": "* 1 FETCH (UID 101 BODY[] {539}\r\nFrom: Office <office@example.com>\r\nTo: alice@example.com\r\nSubject: Tax receipt with file\r\nDate: Thu, 10 Dec 2026 07:55:00 +0000\r\nMessage-ID: <msg-101@example.com>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"bnd1\"\r\n\r\n--bnd1\r\nContent-Type: text/plain; charset=\"utf-8\"\r\n\r\nHello Alice, secret canary-mail-password-9999 attached.\r\n--bnd1\r\nContent-Type: text/plain; name=\"receipt.txt\"\r\nContent-Disposition: attachment; filename=\"receipt.txt\"\r\nContent-Transfer-Encoding: base64\r\n\r\nSW52b2ljZSAjNDIgdG90YWwgMTIwIEVVUg==\r\n--bnd1--\r\n)\r\n"
+          },
+          {
+            "recv": "A2 OK FETCH completed\r\n"
+          },
+          {
+            "send": "A3 LOGOUT\r\n"
+          },
+          {
+            "recv": "A3 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "att-0",
+        "file": {
+          "name": "receipt.txt",
+          "type": "text/plain",
+          "bytes": {
+            "0": 73,
+            "1": 110,
+            "2": 118,
+            "3": 111,
+            "4": 105,
+            "5": 99,
+            "6": 101,
+            "7": 32,
+            "8": 35,
+            "9": 52,
+            "10": 50,
+            "11": 32,
+            "12": 116,
+            "13": 111,
+            "14": 116,
+            "15": 97,
+            "16": 108,
+            "17": 32,
+            "18": 49,
+            "19": 50,
+            "20": 48,
+            "21": 32,
+            "22": 69,
+            "23": 85,
+            "24": 82
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "imap-flag-move-archive",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.archive"
+    },
+    "input": {
+      "messageId": "WyJJTkJPWCIsMTAxXQ"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-arch-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 LIST \"\" \"*\"\r\n"
+          },
+          {
+            "recv": "* LIST (\\Archive) \"/\" \"Archive\"\r\n"
+          },
+          {
+            "recv": "A1 OK LIST completed\r\n"
+          },
+          {
+            "send": "A2 SELECT \"INBOX\"\r\n"
+          },
+          {
+            "recv": "A2 OK SELECT completed\r\n"
+          },
+          {
+            "send": "A3 UID MOVE 101 \"Archive\"\r\n"
+          },
+          {
+            "recv": "A3 OK MOVE completed\r\n"
+          },
+          {
+            "send": "A4 LOGOUT\r\n"
+          },
+          {
+            "recv": "A4 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "archived": true
+      }
+    }
+  },
+  {
+    "name": "imap-send-with-gate-220-banner",
+    "call": {
+      "kind": "op",
+      "name": "mail@1.send"
+    },
+    "input": {
+      "to": [
+        "bob@example.com"
+      ],
+      "subject": "Dinner",
+      "text": "See you at 19:00.\n.Dot line"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-im-snd-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "smtp.example.com",
+        "port": 587,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "recv": "220 memore.gate ESMTP ready\r\n"
+          },
+          {
+            "send": "MAIL FROM:<alice@example.com>\r\n"
+          },
+          {
+            "recv": "250 OK\r\n"
+          },
+          {
+            "send": "RCPT TO:<bob@example.com>\r\n"
+          },
+          {
+            "recv": "250 OK\r\n"
+          },
+          {
+            "send": "DATA\r\n"
+          },
+          {
+            "recv": "354 End data with <CR><LF>.<CR><LF>\r\n"
+          },
+          {
+            "send": "DATA_BODY_WILDCARD"
+          },
+          {
+            "recv": "250 Queued\r\n"
+          },
+          {
+            "send": "QUIT\r\n"
+          },
+          {
+            "recv": "221 Bye\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "output": {
+        "sent": true,
+        "messageId": "<fx-im-snd-01@example.com>"
+      }
+    }
+  },
+  {
+    "name": "imap-watch-filters-bulk",
+    "call": {
+      "kind": "job",
+      "name": "watch"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-im-wt-01",
+      "scheduled": 1796890200000
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "state": {
+      "mailLastUid": 100,
+      "mailUidValidity": 1
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 EXAMINE \"INBOX\"\r\n"
+          },
+          {
+            "recv": "* OK [UIDVALIDITY 1] UIDs valid\r\n"
+          },
+          {
+            "recv": "A1 OK EXAMINE completed\r\n"
+          },
+          {
+            "send": "A2 UID SEARCH ALL\r\n"
+          },
+          {
+            "recv": "* SEARCH 100 101 102\r\n"
+          },
+          {
+            "recv": "A2 OK SEARCH completed\r\n"
+          },
+          {
+            "send": "A3 UID FETCH 101,102 (UID BODY.PEEK[HEADER.FIELDS (LIST-ID PRECEDENCE AUTO-SUBMITTED)])\r\n"
+          },
+          {
+            "recv": "* 1 FETCH (UID 101 BODY[HEADER.FIELDS (LIST-ID PRECEDENCE AUTO-SUBMITTED)] {53}\r\nSubject: Weekly News\r\nList-Id: <news.example.com>\r\n\r\n)\r\n"
+          },
+          {
+            "recv": "* 2 FETCH (UID 102 BODY[HEADER.FIELDS (LIST-ID PRECEDENCE AUTO-SUBMITTED)] {55}\r\nSubject: Dentist reminder\r\nFrom: clinic@example.com\r\n\r\n)\r\n"
+          },
+          {
+            "recv": "A3 OK FETCH completed\r\n"
+          },
+          {
+            "send": "A4 LOGOUT\r\n"
+          },
+          {
+            "recv": "A4 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "state": {
+        "mailLastUid": 102,
+        "mailUidValidity": 1
+      },
+      "notifications": [
+        {
+          "id": "WyJJTkJPWCIsMTAyXQ",
+          "kind": "mail@1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "imap-verify",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-im-ver-01"
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 NOOP\r\n"
+          },
+          {
+            "recv": "A1 OK NOOP completed\r\n"
+          },
+          {
+            "send": "A2 LOGOUT\r\n"
+          },
+          {
+            "recv": "A2 OK LOGOUT completed\r\n"
+          }
+        ]
+      },
+      {
+        "host": "smtp.example.com",
+        "port": 587,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": []
+      }
+    ],
+    "expect": {}
+  }
+]

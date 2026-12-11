@@ -1,0 +1,87 @@
+{
+  "id": "caldav",
+  "version": "1.0.0",
+  "api": 1,
+  "name": "CalDAV Calendar",
+  "summary": "Generic CalDAV calendar connector supporting events, recurrence, alarms, and time zones.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/auersperg/memore-connectors",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "calendar@1": {
+      "ops": [
+        "calendars",
+        "events",
+        "event",
+        "create",
+        "update",
+        "delete"
+      ],
+      "features": [
+        "recurrence_edit",
+        "alarms",
+        "attendees_read",
+        "availability",
+        "time_zones"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "caldavHost": {
+        "type": "string",
+        "format": "hostname",
+        "title": "CalDAV server host"
+      },
+      "basePath": {
+        "type": "string",
+        "default": "/",
+        "maxLength": 256,
+        "title": "Base path (optional)"
+      }
+    },
+    "required": [
+      "caldavHost"
+    ],
+    "additionalProperties": false
+  },
+  "secrets": {
+    "username": {
+      "label": "Username",
+      "kind": "text",
+      "use": [
+        {
+          "host": "@caldavHost",
+          "in": "header",
+          "name": "authorization"
+        }
+      ]
+    },
+    "password": {
+      "label": "Password",
+      "kind": "password",
+      "use": [
+        {
+          "host": "@caldavHost",
+          "in": "header",
+          "name": "authorization"
+        }
+      ]
+    }
+  },
+  "egress": [
+    {
+      "host": "@caldavHost",
+      "reads": [
+        "PROPFIND /*",
+        "REPORT /*"
+      ]
+    }
+  ],
+  "hooks": [
+    "verify"
+  ]
+}

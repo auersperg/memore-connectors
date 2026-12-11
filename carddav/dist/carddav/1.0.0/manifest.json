@@ -1,0 +1,95 @@
+{
+  "id": "carddav",
+  "version": "1.0.0",
+  "api": 1,
+  "name": "CardDAV Contacts",
+  "summary": "Generic CardDAV contacts connector with lossless vCard 3.0 round-trip and groups.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/auersperg/memore-connectors",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "contacts@1": {
+      "ops": [
+        "books",
+        "search",
+        "get",
+        "groups_list",
+        "groups_members",
+        "create",
+        "update",
+        "batch_update",
+        "groups_create",
+        "groups_rename",
+        "groups_delete",
+        "groups_add_members",
+        "groups_remove_members",
+        "delete",
+        "restore"
+      ],
+      "features": [
+        "photos",
+        "etag",
+        "phone_normalization",
+        "raw_vcard3"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "carddavHost": {
+        "type": "string",
+        "format": "hostname",
+        "title": "CardDAV server host"
+      },
+      "basePath": {
+        "type": "string",
+        "default": "/",
+        "maxLength": 256,
+        "title": "Base path (optional)"
+      }
+    },
+    "required": [
+      "carddavHost"
+    ],
+    "additionalProperties": false
+  },
+  "secrets": {
+    "username": {
+      "label": "Username",
+      "kind": "text",
+      "use": [
+        {
+          "host": "@carddavHost",
+          "in": "header",
+          "name": "authorization"
+        }
+      ]
+    },
+    "password": {
+      "label": "Password",
+      "kind": "password",
+      "use": [
+        {
+          "host": "@carddavHost",
+          "in": "header",
+          "name": "authorization"
+        }
+      ]
+    }
+  },
+  "egress": [
+    {
+      "host": "@carddavHost",
+      "reads": [
+        "PROPFIND /*",
+        "REPORT /*"
+      ]
+    }
+  ],
+  "hooks": [
+    "verify"
+  ]
+}

@@ -1,0 +1,550 @@
+[
+  {
+    "name": "caldav-calendars",
+    "call": {
+      "kind": "op",
+      "name": "calendar@1.calendars"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cal-list-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "calendars": [
+          {
+            "id": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+            "name": "Personal",
+            "primary": true,
+            "readOnly": false,
+            "shared": false,
+            "timeZone": null,
+            "color": "#1A73E8"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "caldav-events-rrule-and-exdate",
+    "call": {
+      "kind": "op",
+      "name": "calendar@1.events"
+    },
+    "input": {
+      "from": "2026-12-01T00:00:00Z",
+      "to": "2026-12-31T23:59:59Z",
+      "limit": 20
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cal-ev-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "REPORT",
+          "url": "https://dav.example.com/calendars/alice/personal/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:href>/calendars/alice/personal/ev-standup.ics</D:href><D:propstat><D:prop><D:getetag>\"e1\"</D:getetag><C:calendar-data>BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//Test//EN\r\nBEGIN:VEVENT\r\nUID:ev-standup\r\nDTSTART:20261210T100000Z\r\nDTEND:20261210T110000Z\r\nSUMMARY:Dentist appointment\r\nLOCATION:Vienna Clinic\r\nDESCRIPTION:Annual checkup\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response><D:response><D:href>/calendars/alice/personal/ev-weekly.ics</D:href><D:propstat><D:prop><D:getetag>\"e2\"</D:getetag><C:calendar-data>BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//Test//EN\r\nBEGIN:VEVENT\r\nUID:ev-weekly\r\nDTSTART:20261207T090000Z\r\nDTEND:20261207T093000Z\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nEXDATE:20261221T090000Z\r\nSUMMARY:Weekly sync\r\nEND:VEVENT\r\nEND:VCALENDAR</C:calendar-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "events": [
+          {
+            "id": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtd2Vla2x5LmljcyIsIjIwMjYtMTItMDdUMDk6MDA6MDBaIl0",
+            "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+            "title": "Weekly sync",
+            "start": "2026-12-07T10:00:00+01:00",
+            "end": "2026-12-07T10:30:00+01:00",
+            "allDay": false,
+            "rrule": "FREQ=WEEKLY;COUNT=3",
+            "etag": "\"e2\""
+          },
+          {
+            "id": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtc3RhbmR1cC5pY3MiLG51bGxd",
+            "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+            "title": "Dentist appointment",
+            "start": "2026-12-10T11:00:00+01:00",
+            "end": "2026-12-10T12:00:00+01:00",
+            "allDay": false,
+            "location": "Vienna Clinic",
+            "description": "Annual checkup",
+            "availability": "busy",
+            "etag": "\"e1\""
+          },
+          {
+            "id": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtd2Vla2x5LmljcyIsIjIwMjYtMTItMTRUMDk6MDA6MDBaIl0",
+            "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+            "title": "Weekly sync",
+            "start": "2026-12-14T10:00:00+01:00",
+            "end": "2026-12-14T10:30:00+01:00",
+            "allDay": false,
+            "rrule": "FREQ=WEEKLY;COUNT=3",
+            "etag": "\"e2\""
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "name": "caldav-create-and-delete",
+    "call": {
+      "kind": "op",
+      "name": "calendar@1.create"
+    },
+    "input": {
+      "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+      "title": "Team Lunch",
+      "start": "2026-12-12T12:00:00Z",
+      "end": "2026-12-12T13:00:00Z",
+      "allDay": false,
+      "alarms": [
+        15
+      ]
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cal-cr-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "url": "https://dav.example.com/calendars/alice/personal/memore-fx-cal-cr-01.ics"
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "etag": "\"e-new\""
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwibWVtb3JlLWZ4LWNhbC1jci0wMS5pY3MiLG51bGxd",
+        "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+        "etag": "\"e-new\""
+      }
+    }
+  },
+  {
+    "name": "caldav-update-series",
+    "call": {
+      "kind": "op",
+      "name": "calendar@1.update"
+    },
+    "input": {
+      "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+      "eventId": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtc3RhbmR1cC5pY3MiLG51bGxd",
+      "scope": "series",
+      "title": "Dentist appointment (rescheduled)"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cal-up-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://dav.example.com/calendars/alice/personal/ev-standup.ics"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "etag": "\"e1\"",
+            "content-type": "text/calendar"
+          },
+          "text": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//Test//EN\r\nBEGIN:VEVENT\r\nUID:ev-standup\r\nDTSTART:20261210T100000Z\r\nDTEND:20261210T110000Z\r\nSUMMARY:Dentist appointment\r\nLOCATION:Vienna Clinic\r\nDESCRIPTION:Annual checkup\r\nTRANSP:OPAQUE\r\nEND:VEVENT\r\nEND:VCALENDAR"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "url": "https://dav.example.com/calendars/alice/personal/ev-standup.ics"
+        },
+        "response": {
+          "status": 204,
+          "headers": {
+            "etag": "\"e1-v2\""
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtc3RhbmR1cC5pY3MiLG51bGxd",
+        "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+        "etag": "\"e1-v2\""
+      }
+    }
+  },
+  {
+    "name": "caldav-delete-series",
+    "call": {
+      "kind": "op",
+      "name": "calendar@1.delete"
+    },
+    "input": {
+      "calendarId": "aHR0cHM6Ly9kYXYuZXhhbXBsZS5jb20vY2FsZW5kYXJzL2FsaWNlL3BlcnNvbmFsLw",
+      "eventId": "WyJodHRwczovL2Rhdi5leGFtcGxlLmNvbS9jYWxlbmRhcnMvYWxpY2UvcGVyc29uYWwvIiwiZXYtc3RhbmR1cC5pY3MiLG51bGxd",
+      "scope": "series"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cal-del-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "DELETE",
+          "url": "https://dav.example.com/calendars/alice/personal/ev-standup.ics"
+        },
+        "response": {
+          "status": 204
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "deleted": true
+      }
+    }
+  },
+  {
+    "name": "caldav-verify",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-cal-ver-01"
+    },
+    "settings": {
+      "caldavHost": "dav.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-caldav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/calendars/alice/</D:href></C:calendar-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://dav.example.com/calendars/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\" xmlns:CA=\"http://apple.com/ns/ical/\"><D:response><D:href>/calendars/alice/personal/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Personal</D:displayname><CA:calendar-color>#1A73E8FF</CA:calendar-color><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {}
+  }
+]
