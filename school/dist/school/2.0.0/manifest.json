@@ -287,8 +287,7 @@
   },
   "jobs": {
     "watch": {
-      "every": 150,
-      "optional": true
+      "every": 150
     }
   },
   "hooks": [

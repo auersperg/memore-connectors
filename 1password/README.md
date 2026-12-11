@@ -10,6 +10,12 @@ Implements the `vault@1` contract (`person`-only) against the **1Password Connec
   2. Its proprietary B5 Service Account protocol sends `POST` RPC calls during read ops (`verify`, `vaults`, `items`, `item`), which conflicts with MMP/1 read-mode egress (`GET`/`HEAD` plus exact-path `POST` declarations only).
 - This module therefore implements the documented **1Password Connect REST API v1** fallback with zero `.wasm`, strict value-stripped metadata reads, single-field `reveal`/`otp` (with RFC 6238 WebCrypto TOTP fallback), Passkey write guards, and archive-only removal (no permanent delete).
 
+## Service-account SDK (`ops_…`) — status (2026-12-11)
+
+- **Size is not the blocker.** `core_bg.wasm` = 15,240,546 B (14.53 MiB) fits the 16 MiB `.wasm` / 17 MiB package floors on both targets (self-host `workerd` and Cloudflare Dynamic Workers); no limit change is needed.
+- **Blockers are the sandbox, not size:** the shipped `@1password/sdk-core` glue is a Node CommonJS bundle (`require('util'|'fs'|'path')`, `module.require`, `new Function`, global `fetch(Request)`), so MMP/1 would need a hand-written ESM wasm-bindgen glue around `ctx.wasm()`; and the SRP/keyset protocol issues several POSTs even for reads, whose exact paths must be declared in `egress.reads` (exact-path POST only). Those paths and the whole flow can only be captured and verified against a real service account (the protocol is encrypted/SRP; no fake server is possible).
+- **Therefore this module stays on Connect REST** (needs a self-run Connect server: `connectHost` + Connect token). It runs identically on both targets (pure HTTPS, no wasm). Owners with only a service account cannot use it yet; the SDK port is blocked on a live `ops_…` token for the one-time capture of the POST paths.
+
 ## Configuration
 
 - **Setting `connectHost`**: HTTPS hostname of your 1Password Connect server (port 443).

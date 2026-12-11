@@ -225,7 +225,7 @@ const m = defineModule({
     },
   },
   jobs: {
-    watch: { every: 150, optional: true },
+    watch: { every: 150 },
   },
   hooks: ['verify'],
 });
