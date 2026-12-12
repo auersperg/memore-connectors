@@ -1,1 +1,4 @@
 .DS_Store
+# 1password: core.wasm is fetched by 1password/tools/fetch-core.sh (pinned SHA-256); the catalog copy lives in dist/
+1password/core.wasm
+1password/1password-3.*.mmp

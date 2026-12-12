@@ -1,0 +1,69 @@
+{
+  "id": "1password",
+  "version": "3.1.0",
+  "api": 1,
+  "name": "1Password",
+  "summary": "1Password via a service account (official SDK core): metadata reads (values stripped), single-field reveal/OTP, create, update, archive.",
+  "license": "Apache-2.0",
+  "scopeKinds": [
+    "person"
+  ],
+  "provides": {
+    "vault@1": {
+      "ops": [
+        "vaults",
+        "items",
+        "item",
+        "create",
+        "update",
+        "archive",
+        "reveal",
+        "otp"
+      ],
+      "features": [
+        "generate_password",
+        "sections",
+        "tags"
+      ]
+    }
+  },
+  "secrets": {
+    "token": {
+      "label": "1Password service account token (ops_…)",
+      "kind": "password",
+      "exposed": true
+    }
+  },
+  "egress": [
+    {
+      "host": "*.1password.com",
+      "reads": [
+        "POST /api/v3/auth/start",
+        "POST /api/v2/auth",
+        "POST /api/v2/auth/confirm-key",
+        "POST /api/v2/auth/complete"
+      ]
+    },
+    {
+      "host": "*.1password.eu",
+      "reads": [
+        "POST /api/v3/auth/start",
+        "POST /api/v2/auth",
+        "POST /api/v2/auth/confirm-key",
+        "POST /api/v2/auth/complete"
+      ]
+    },
+    {
+      "host": "*.1password.ca",
+      "reads": [
+        "POST /api/v3/auth/start",
+        "POST /api/v2/auth",
+        "POST /api/v2/auth/confirm-key",
+        "POST /api/v2/auth/complete"
+      ]
+    }
+  ],
+  "hooks": [
+    "verify"
+  ]
+}

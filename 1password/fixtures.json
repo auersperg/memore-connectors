@@ -1,486 +1,389 @@
 [
   {
-    "name": "verify succeeds against Connect /v1/vaults",
-    "call": { "kind": "verify", "name": "verify" },
+    "name": "verify refuses a malformed token without network",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
     "input": {},
     "env": {
       "now": "2026-12-10T08:00:00Z",
       "timeZone": "Europe/Vienna",
       "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-verify-ok"
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-malformed"
     },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": [{ "id": "vlt_family_01", "name": "Family" }]
-        }
-      }
-    ],
-    "expect": { "writes": [], "notifications": [] }
+    "settings": {},
+    "secrets": {
+      "token": "canary-not-a-service-account-token"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
   },
   {
-    "name": "verify returns UNAUTHORIZED on 401",
-    "call": { "kind": "verify", "name": "verify" },
+    "name": "verify maps a 401 at SRP start to UNAUTHORIZED",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
     "input": {},
     "env": {
       "now": "2026-12-10T08:00:00Z",
       "timeZone": "Europe/Vienna",
       "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-verify-401"
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-401"
     },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-bad" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
-        "response": {
-          "status": 401,
-          "headers": { "content-type": "application/json" },
-          "json": { "status": 401, "message": "Invalid bearer token" }
-        }
-      }
-    ],
-    "expect": { "error": { "code": "UNAUTHORIZED" } }
-  },
-  {
-    "name": "vaults lists accessible vaults",
-    "call": { "kind": "op", "name": "vault@1.vaults" },
-    "input": {},
-    "env": {
-      "now": "2026-12-10T08:00:00Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-vaults"
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
     },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": [
-            { "id": "vlt_family_01", "name": "Family" },
-            { "id": "vlt_work_02", "name": "Work" }
-          ]
-        }
-      }
-    ],
-    "expect": {
-      "output": {
-        "vaults": [
-          { "id": "vlt_family_01", "name": "Family" },
-          { "id": "vlt_work_02", "name": "Work" }
-        ]
-      }
-    }
-  },
-  {
-    "name": "items filters active entries with German umlaut query folding and truncation",
-    "call": { "kind": "op", "name": "vault@1.items" },
-    "input": { "vaultId": "vlt_family_01", "query": "Mueller", "limit": 1 },
-    "env": {
-      "now": "2026-12-10T08:00:00Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-items"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": [
-            {
-              "id": "itm_archived",
-              "title": "Müller Archived",
-              "vault": { "id": "vlt_family_01" },
-              "category": "LOGIN",
-              "state": "ARCHIVED"
-            },
-            {
-              "id": "itm_secondary",
-              "title": "Pharmacy Portal",
-              "vault": { "id": "vlt_family_01" },
-              "category": "LOGIN",
-              "tags": ["mueller"]
-            },
-            {
-              "id": "itm_primary",
-              "title": "Müller Portal",
-              "vault": { "id": "vlt_family_01" },
-              "category": "LOGIN",
-              "urls": [{ "href": "https://mueller.example.org", "primary": true }],
-              "tags": ["health"]
-            }
-          ]
-        }
-      }
-    ],
-    "expect": {
-      "output": {
-        "items": [
-          {
-            "id": "itm_primary",
-            "vaultId": "vlt_family_01",
-            "title": "Müller Portal",
-            "category": "LOGIN",
-            "urls": ["https://mueller.example.org"],
-            "tags": ["health"]
-          }
-        ],
-        "truncated": true
-      }
-    }
-  },
-  {
-    "name": "item returns metadata only with all secret values stripped",
-    "call": { "kind": "op", "name": "vault@1.item" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
-    "env": {
-      "now": "2026-12-10T08:00:00Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-item"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_primary",
-            "title": "Müller Portal",
-            "vault": { "id": "vlt_family_01" },
-            "category": "LOGIN",
-            "urls": [{ "href": "https://mueller.example.org", "primary": true }],
-            "tags": ["health"],
-            "sections": [{ "id": "sec_1", "label": "Recovery" }],
-            "fields": [
-              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "alice@example.org" },
-              { "id": "password", "type": "CONCEALED", "purpose": "PASSWORD", "label": "password", "value": "MUST_NOT_APPEAR" },
-              { "id": "otp_1", "type": "OTP", "label": "one-time password", "totp": "998877", "value": "otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP" },
-              { "id": "rec_1", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_1" }, "value": "BACKUP_SECRET" }
-            ]
-          }
-        }
-      }
-    ],
-    "expect": {
-      "output": {
-        "id": "itm_primary",
-        "vaultId": "vlt_family_01",
-        "title": "Müller Portal",
-        "category": "LOGIN",
-        "fields": [
-          { "id": "username", "label": "username", "section": null, "kind": "STRING", "concealed": false },
-          { "id": "password", "label": "password", "section": null, "kind": "CONCEALED", "concealed": true },
-          { "id": "otp_1", "label": "one-time password", "section": null, "kind": "OTP", "concealed": true },
-          { "id": "rec_1", "label": "backup code", "section": "Recovery", "kind": "CONCEALED", "concealed": true }
-        ],
-        "urls": ["https://mueller.example.org"],
-        "tags": ["health"]
-      }
-    }
-  },
-  {
-    "name": "reveal returns exactly one requested field with section disambiguation",
-    "call": { "kind": "op", "name": "vault@1.reveal" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary", "field": "backup code", "section": "Recovery" },
-    "env": {
-      "now": "2026-12-10T08:00:00Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-reveal"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_primary",
-            "title": "Müller Portal",
-            "vault": { "id": "vlt_family_01" },
-            "category": "LOGIN",
-            "sections": [
-              { "id": "sec_1", "label": "Recovery" },
-              { "id": "sec_2", "label": "Other" }
-            ],
-            "fields": [
-              { "id": "rec_1", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_1" }, "value": "REC-1111" },
-              { "id": "rec_2", "type": "CONCEALED", "label": "backup code", "section": { "id": "sec_2" }, "value": "OTH-2222" }
-            ]
-          }
-        }
-      }
-    ],
-    "expect": {
-      "output": { "field": "backup code", "value": "REC-1111" }
-    }
-  },
-  {
-    "name": "otp returns precomputed Connect totp with slot expiry",
-    "call": { "kind": "op", "name": "vault@1.otp" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
-    "env": {
-      "now": "2026-12-10T08:00:10Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-otp-precomputed"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_primary",
-            "title": "Müller Portal",
-            "vault": { "id": "vlt_family_01" },
-            "category": "LOGIN",
-            "fields": [
-              { "id": "otp_1", "type": "OTP", "label": "one-time password", "totp": "654321" }
-            ]
-          }
-        }
-      }
-    ],
-    "expect": {
-      "output": { "code": "654321", "expiresAt": "2026-12-10T08:00:30Z" }
-    }
-  },
-  {
-    "name": "otp computes RFC 6238 TOTP from otpauth URI when Connect omits totp",
-    "call": { "kind": "op", "name": "vault@1.otp" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_primary" },
-    "env": {
-      "now": "1970-01-01T00:00:59Z",
-      "timeZone": "UTC",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-otp-rfc6238"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_primary" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_primary",
-            "title": "RFC Test",
-            "vault": { "id": "vlt_family_01" },
-            "category": "LOGIN",
-            "fields": [
-              {
-                "id": "otp_1",
-                "type": "OTP",
-                "label": "totp",
-                "value": "otpauth://totp/Test?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&digits=8&period=30"
-              }
-            ]
-          }
-        }
-      }
-    ],
-    "expect": {
-      "output": { "code": "94287082", "expiresAt": "1970-01-01T00:01:00Z" }
-    }
-  },
-  {
-    "name": "create creates item with sections and tags",
-    "call": { "kind": "op", "name": "vault@1.create" },
-    "input": {
-      "vaultId": "vlt_family_01",
-      "title": "ISP Router",
-      "category": "login",
-      "username": "admin",
-      "password": "synthetic-initial-password",
-      "urls": ["https://router.example.org"],
-      "tags": ["home"],
-      "fields": [{ "label": "pin", "value": "4321", "section": "Hardware", "concealed": true }]
-    },
-    "env": {
-      "now": "2026-12-10T08:00:00Z",
-      "timeZone": "Europe/Vienna",
-      "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-create"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
     "http": [
       {
         "request": {
           "method": "POST",
-          "url": "https://connect.example.org/v1/vaults/vlt_family_01/items",
-          "json": {
-            "vault": { "id": "vlt_family_01" },
-            "title": "ISP Router",
-            "category": "LOGIN",
-            "fields": [
-              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" },
-              { "id": "password", "type": "CONCEALED", "purpose": "PASSWORD", "label": "password", "value": "synthetic-initial-password" },
-              { "id": "field_1", "type": "CONCEALED", "label": "pin", "value": "4321", "section": { "id": "section_1" } }
-            ],
-            "sections": [{ "id": "section_1", "label": "Hardware" }],
-            "urls": [{ "label": "website", "primary": true, "href": "https://router.example.org" }],
-            "tags": ["home"]
-          }
+          "url": "https://fixture.1password.com/api/v3/auth/start"
         },
         "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": { "id": "itm_created_01", "vault": { "id": "vlt_family_01" }, "title": "ISP Router" }
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
         }
       }
     ],
     "expect": {
-      "output": { "id": "itm_created_01", "vaultId": "vlt_family_01" }
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
     }
   },
   {
-    "name": "update patches existing item preserving untouched fields",
-    "call": { "kind": "op", "name": "vault@1.update" },
-    "input": {
-      "vaultId": "vlt_family_01",
-      "itemId": "itm_created_01",
-      "title": "ISP Router Updated",
-      "tags": ["home", "network"]
+    "name": "verify reaches 1password.eu sign-in addresses (declared read POST)",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
     },
+    "input": {},
     "env": {
       "now": "2026-12-10T08:00:00Z",
       "timeZone": "Europe/Vienna",
       "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-update"
-    },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
-    "http": [
-      {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01" },
-        "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_created_01",
-            "vault": { "id": "vlt_family_01" },
-            "title": "ISP Router",
-            "category": "LOGIN",
-            "tags": ["home"],
-            "sections": [],
-            "fields": [
-              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" }
-            ]
-          }
-        }
+      "caller": {
+        "id": "p1",
+        "role": "owner"
       },
+      "callId": "fx-op-verify-eu"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuZXUiLCJlbWFpbCI6ImZpeHR1cmVAMXBhc3N3b3Jkc2VydmljZWFjY291bnRzLmNvbSIsInNlY3JldEtleSI6IkEzQUJDREVGR0hKS0xNTlBRUlNUVldYWVoyMzQ1Njc4OUEiLCJzcnBYIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsIm11ayI6eyJrdHkiOiJvY3QiLCJraWQiOiJtcCIsImsiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIiwiZXh0Ijp0cnVlLCJrZXlfb3BzIjpbImVuY3J5cHQiLCJkZWNyeXB0Il0sImFsZyI6IkEyNTZHQ00ifSwidXNlckF1dGgiOnsiYWxnIjoiUEJFUzJnLUhTMjU2IiwiaXRlcmF0aW9ucyI6NjUwMDAwLCJtZXRob2QiOiJTUlBnLTQwOTYiLCJzYWx0IjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSJ9LCJkZXZpY2VVdWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoiLCJ0aHJvdHRsZVNlY3JldCI6eyJzZWVkIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInV1aWQiOiJhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eiJ9fQ"
+    },
+    "http": [
       {
         "request": {
-          "method": "PUT",
-          "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01",
-          "json": {
-            "id": "itm_created_01",
-            "vault": { "id": "vlt_family_01" },
-            "title": "ISP Router Updated",
-            "category": "LOGIN",
-            "tags": ["home", "network"],
-            "sections": [],
-            "fields": [
-              { "id": "username", "type": "STRING", "purpose": "USERNAME", "label": "username", "value": "admin" }
-            ]
-          }
+          "method": "POST",
+          "url": "https://fixture.1password.eu/api/v3/auth/start"
         },
         "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": { "id": "itm_created_01", "vault": { "id": "vlt_family_01" } }
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
         }
       }
     ],
     "expect": {
-      "output": { "id": "itm_created_01", "vaultId": "vlt_family_01" }
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
     }
   },
   {
-    "name": "update refuses passkey item with CONFLICT",
-    "call": { "kind": "op", "name": "vault@1.update" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_passkey", "title": "Renamed" },
+    "name": "vaults maps a 429 to RATE_LIMITED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.vaults"
+    },
+    "input": {},
     "env": {
       "now": "2026-12-10T08:00:00Z",
       "timeZone": "Europe/Vienna",
       "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-update-passkey"
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-vaults-429"
     },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
     "http": [
       {
-        "request": { "method": "GET", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_passkey" },
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
         "response": {
-          "status": 200,
-          "headers": { "content-type": "application/json" },
-          "json": {
-            "id": "itm_passkey",
-            "vault": { "id": "vlt_family_01" },
-            "title": "GitHub",
-            "category": "LOGIN",
-            "fields": [{ "id": "pk_1", "type": "PASSKEY", "label": "passkey", "value": "" }]
-          }
+          "status": 429,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
         }
       }
     ],
-    "expect": { "error": { "code": "CONFLICT" } }
+    "expect": {
+      "error": {
+        "code": "RATE_LIMITED"
+      },
+      "writes": [],
+      "notifications": []
+    }
   },
   {
-    "name": "archive archives item reversibly",
-    "call": { "kind": "op", "name": "vault@1.archive" },
-    "input": { "vaultId": "vlt_family_01", "itemId": "itm_created_01" },
+    "name": "items maps a 500 to UNAVAILABLE, not UNAUTHORIZED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.items"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "limit": 20
+    },
     "env": {
       "now": "2026-12-10T08:00:00Z",
       "timeZone": "Europe/Vienna",
       "scope": "person",
-      "caller": { "id": "p1", "role": "owner" },
-      "callId": "fx-1p-archive"
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-items-500"
     },
-    "settings": { "connectHost": "connect.example.org" },
-    "secrets": { "token": "canary-connect-token-0001" },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
     "http": [
       {
-        "request": { "method": "DELETE", "url": "https://connect.example.org/v1/vaults/vlt_family_01/items/itm_created_01" },
-        "response": { "status": 204 }
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 500,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
       }
     ],
-    "expect": { "output": { "archived": true } }
+    "expect": {
+      "error": {
+        "code": "UNAVAILABLE"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "an undeclared sign-in host is refused by the gate as FORBIDDEN, not UNAUTHORIZED",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-undeclared"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoic2lnbmluLmV4YW1wbGUuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "FORBIDDEN"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "item rejects an invalid item id before any request",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.item"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "../etc"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-item-bad-id"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "update without changes is INVALID_INPUT",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.update"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "itm0000000000000000000001"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-update-empty"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "create refuses an unsupported category before any request",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.create"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "title": "Fixture",
+      "category": "spaceship"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-create-bad-category"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "reveal maps a 401 at SRP start to UNAUTHORIZED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.reveal"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "itm0000000000000000000001",
+      "field": "password"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-reveal-401"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
   }
 ]
