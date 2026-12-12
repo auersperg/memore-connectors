@@ -618,6 +618,131 @@
     }
   },
   {
+    "name": "imap-watch-mailboxes-no-bulk-filter",
+    "call": {
+      "kind": "job",
+      "name": "watch"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-im-wt-02",
+      "scheduled": 1796890200000
+    },
+    "settings": {
+      "imapHost": "imap.example.com",
+      "smtpHost": "smtp.example.com",
+      "fromAddress": "alice@example.com",
+      "saveSentCopy": false
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "canary-mail-password-9999"
+    },
+    "state": {
+      "mailLastUid": 100,
+      "mailUidValidity": 1,
+      "mailBoxes": {
+        "Work": {
+          "uid": 5,
+          "uv": 7
+        },
+        "Old": {
+          "uid": 3,
+          "uv": 1
+        }
+      }
+    },
+    "sockets": [
+      {
+        "host": "imap.example.com",
+        "port": 993,
+        "login": {
+          "user": "username",
+          "password": "password"
+        },
+        "script": [
+          {
+            "send": "A1 EXAMINE \"INBOX\"\r\n"
+          },
+          {
+            "recv": "* OK [UIDVALIDITY 1] UIDs valid\r\n"
+          },
+          {
+            "recv": "A1 OK EXAMINE completed\r\n"
+          },
+          {
+            "send": "A2 UID SEARCH ALL\r\n"
+          },
+          {
+            "recv": "* SEARCH 100 101\r\n"
+          },
+          {
+            "recv": "A2 OK SEARCH completed\r\n"
+          },
+          {
+            "send": "A3 EXAMINE \"Work\"\r\n"
+          },
+          {
+            "recv": "* OK [UIDVALIDITY 7] UIDs valid\r\n"
+          },
+          {
+            "recv": "A3 OK EXAMINE completed\r\n"
+          },
+          {
+            "send": "A4 UID SEARCH ALL\r\n"
+          },
+          {
+            "recv": "* SEARCH 5 6\r\n"
+          },
+          {
+            "recv": "A4 OK SEARCH completed\r\n"
+          },
+          {
+            "send": "A5 EXAMINE \"Missing\"\r\n"
+          },
+          {
+            "recv": "A5 NO Mailbox does not exist\r\n"
+          },
+          {
+            "send": "A6 LOGOUT\r\n"
+          },
+          {
+            "recv": "A6 OK LOGOUT completed\r\n"
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "state": {
+        "mailLastUid": 101,
+        "mailUidValidity": 1,
+        "mailBoxes": {
+          "Work": {
+            "uid": 6,
+            "uv": 7
+          }
+        }
+      },
+      "notifications": [
+        {
+          "id": "WyJJTkJPWCIsMTAxXQ",
+          "kind": "mail@1"
+        },
+        {
+          "id": "WyJXb3JrIiw2XQ",
+          "kind": "mail@1"
+        }
+      ]
+    },
+    "jobFields": {
+      "mailboxes": "inbox, Work, Missing",
+      "skipBulk": false
+    }
+  },
+  {
     "name": "imap-verify",
     "call": {
       "kind": "verify",

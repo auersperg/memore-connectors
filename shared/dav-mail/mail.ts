@@ -896,57 +896,128 @@ export async function mailSend(cfg: MailConfig, input: Mail1SendInput, ctx: Mail
   return { sent: true, messageId: composed.messageId };
 }
 
-export async function mailWatch(cfg: MailConfig, ctx: MailCallCtx): Promise<void> {
-  const prevState = ((await ctx.state.get()) as { mailLastUid?: number; mailUidValidity?: number } | null) ?? {};
-  let lastUid = typeof prevState.mailLastUid === 'number' ? prevState.mailLastUid : 0;
-  const prevUv = typeof prevState.mailUidValidity === 'number' ? prevState.mailUidValidity : null;
+/** Owner choices for the `watch` job (MMP §A3.14 `ctx.job.fields`). */
+export interface MailWatchOptions {
+  /** Comma- or newline-separated mailbox names; default "INBOX". */
+  readonly mailboxes?: unknown;
+  /** Skip mailing-list and bulk mail (List-Id, Precedence: bulk/list/junk, Auto-Submitted); default true. */
+  readonly skipBulk?: unknown;
+}
+
+const MAX_WATCHED_MAILBOXES = 10;
+const MAX_WATCH_NOTIFICATIONS = 50;
+
+/** Parses the owner's mailbox list: trimmed, de-duplicated, INBOX normalized, at most 10 names. */
+export function parseWatchedMailboxes(raw: unknown): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const text = typeof raw === 'string' ? raw : '';
+  for (const part of text.split(/[,\n]/)) {
+    let name = part.trim();
+    if (!name || name.length > 200 || /[\u0000-\u001f\u007f]/.test(name)) continue;
+    if (name.toUpperCase() === 'INBOX') name = 'INBOX';
+    if (seen.has(name)) continue;
+    seen.add(name);
+    out.push(name);
+    if (out.length >= MAX_WATCHED_MAILBOXES) break;
+  }
+  return out.length > 0 ? out : ['INBOX'];
+}
+
+interface WatchBoxState {
+  readonly uid: number;
+  readonly uv: number | null;
+}
+
+export async function mailWatch(cfg: MailConfig, ctx: MailCallCtx, opts: MailWatchOptions = {}): Promise<void> {
+  const prevState =
+    ((await ctx.state.get()) as {
+      mailLastUid?: number;
+      mailUidValidity?: number;
+      mailBoxes?: Record<string, { uid?: number; uv?: number | null }>;
+    } | null) ?? {};
+  const mailboxes = parseWatchedMailboxes(opts.mailboxes ?? 'INBOX');
+  const skipBulk = opts.skipBulk !== false;
+  const prevBoxes = prevState.mailBoxes && typeof prevState.mailBoxes === 'object' ? prevState.mailBoxes : {};
+  const readBox = (name: string): WatchBoxState => {
+    if (name === 'INBOX')
+      return {
+        uid: typeof prevState.mailLastUid === 'number' ? prevState.mailLastUid : 0,
+        uv: typeof prevState.mailUidValidity === 'number' ? prevState.mailUidValidity : null,
+      };
+    const b = Object.hasOwn(prevBoxes, name) ? prevBoxes[name] : undefined;
+    return { uid: typeof b?.uid === 'number' ? b.uid : 0, uv: typeof b?.uv === 'number' ? b.uv : null };
+  };
+  const next = new Map<string, WatchBoxState>();
+  let notified = 0;
 
   const c = openImap(cfg, ctx);
   try {
-    const ex = await c.command('EXAMINE "INBOX"');
-    let uidValidity: number | null = null;
-    for (const u of ex.untagged) {
-      const m = /\[UIDVALIDITY\s+(\d+)\]/i.exec(u.line);
-      if (m) {
-        uidValidity = Number(m[1]);
-        break;
+    for (const mailbox of mailboxes) {
+      const prev = readBox(mailbox);
+      let lastUid = prev.uid;
+      let ex: Awaited<ReturnType<typeof c.command>>;
+      try {
+        ex = await c.command(`EXAMINE ${imapQuote(mailbox)}`);
+      } catch (err) {
+        // A mailbox that is gone or misspelled is skipped; INBOX failing is a real error.
+        if (mailbox === 'INBOX') throw err;
+        if (prev.uid > 0) next.set(mailbox, prev);
+        continue;
       }
-    }
-    const srch = await c.command('UID SEARCH ALL');
-    const uids = parseSearchUids(srch.untagged).sort((a, b) => a - b);
-    const maxUid = uids.length > 0 ? uids[uids.length - 1]! : 0;
-
-    // Baseline silently on first run or UIDVALIDITY reset
-    if (lastUid === 0 || (prevUv !== null && uidValidity !== null && prevUv !== uidValidity)) {
-      await ctx.state.set({ ...prevState, mailLastUid: maxUid, ...(uidValidity ? { mailUidValidity: uidValidity } : {}) });
-      return;
-    }
-
-    const newUids = uids.filter((u) => u > lastUid).slice(0, 50);
-    if (newUids.length > 0) {
-      const hdrRes = await c.command(
-        `UID FETCH ${newUids.join(',')} (UID BODY.PEEK[HEADER.FIELDS (LIST-ID PRECEDENCE AUTO-SUBMITTED)])`,
-      );
-      const bulkByUid = new Map<number, boolean>();
-      for (const item of hdrRes.untagged) {
-        if (!/^\*\s+\d+\s+FETCH\b/i.test(item.line)) continue;
-        const uid = parseFetchUid(item.line);
-        if (uid === null) continue;
-        const hdrs = parseHeaderBlock(textDecoder.decode(extractLargestLiteral(item)));
-        bulkByUid.set(uid, isBulkHeaderMap(hdrs));
-      }
-      for (const uid of newUids) {
-        if (!bulkByUid.get(uid)) {
-          await ctx.notify(encodeMessageId('INBOX', uid), { kind: 'mail@1' });
+      let uidValidity: number | null = null;
+      for (const u of ex.untagged) {
+        const m = /\[UIDVALIDITY\s+(\d+)\]/i.exec(u.line);
+        if (m) {
+          uidValidity = Number(m[1]);
+          break;
         }
-        if (uid > lastUid) lastUid = uid;
       }
+      const srch = await c.command('UID SEARCH ALL');
+      const uids = parseSearchUids(srch.untagged).sort((a, b) => a - b);
+      const maxUid = uids.length > 0 ? uids[uids.length - 1]! : 0;
+
+      // Baseline silently on first run or UIDVALIDITY reset
+      if (lastUid === 0 || (prev.uv !== null && uidValidity !== null && prev.uv !== uidValidity)) {
+        next.set(mailbox, { uid: maxUid, uv: uidValidity ?? prev.uv });
+        continue;
+      }
+
+      const room = MAX_WATCH_NOTIFICATIONS - notified;
+      const newUids = uids.filter((u) => u > lastUid).slice(0, Math.max(0, room));
+      if (newUids.length > 0) {
+        const bulkByUid = new Map<number, boolean>();
+        if (skipBulk) {
+          const hdrRes = await c.command(
+            `UID FETCH ${newUids.join(',')} (UID BODY.PEEK[HEADER.FIELDS (LIST-ID PRECEDENCE AUTO-SUBMITTED)])`,
+          );
+          for (const item of hdrRes.untagged) {
+            if (!/^\*\s+\d+\s+FETCH\b/i.test(item.line)) continue;
+            const uid = parseFetchUid(item.line);
+            if (uid === null) continue;
+            const hdrs = parseHeaderBlock(textDecoder.decode(extractLargestLiteral(item)));
+            bulkByUid.set(uid, isBulkHeaderMap(hdrs));
+          }
+        }
+        for (const uid of newUids) {
+          if (!bulkByUid.get(uid)) {
+            await ctx.notify(encodeMessageId(mailbox, uid), { kind: 'mail@1' });
+            notified += 1;
+          }
+          if (uid > lastUid) lastUid = uid;
+        }
+      }
+      next.set(mailbox, { uid: lastUid, uv: uidValidity ?? prev.uv });
     }
 
+    const inbox = next.get('INBOX');
+    const { mailLastUid: _u, mailUidValidity: _v, mailBoxes: _b, ...rest } = prevState;
+    const others: Record<string, { uid: number; uv: number | null }> = {};
+    for (const [name, st] of next) if (name !== 'INBOX') others[name] = { uid: st.uid, uv: st.uv };
     await ctx.state.set({
-      ...prevState,
-      mailLastUid: lastUid,
-      ...(uidValidity ? { mailUidValidity: uidValidity } : {}),
+      ...rest,
+      ...(inbox ? { mailLastUid: inbox.uid, ...(inbox.uv ? { mailUidValidity: inbox.uv } : {}) } : {}),
+      ...(Object.keys(others).length > 0 ? { mailBoxes: others } : {}),
     });
   } finally {
     await c.logoutAndClose();

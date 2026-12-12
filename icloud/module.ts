@@ -59,7 +59,7 @@ const ICLOUD_CARDDAV_CFG: DavClientConfig = {
 
 const m = defineModule({
   id: 'icloud',
-  version: '1.1.0',
+  version: '1.2.0',
   api: 1,
   name: 'Apple iCloud',
   summary: 'Unified Apple iCloud Calendar, Contacts, and Mail using one app-specific password.',
@@ -146,7 +146,46 @@ const m = defineModule({
     { host: 'smtp.mail.me.com', ports: [587] },
   ],
   jobs: {
-    watch: { every: 3, optional: true, timely: true },
+    watch: {
+      every: 3,
+      optional: true,
+      timely: true,
+      label: { en: 'Watch for new mail', ru: 'Следить за новой почтой', de: 'Neue E-Mails beobachten' },
+      help: {
+        en: 'Checks the chosen mailboxes and notifies you about new messages. Only message references are passed on, never content.',
+        ru: 'Проверяет выбранные папки и сообщает о новых письмах. Передаются только ссылки на письма, не их содержимое.',
+        de: 'Prüft die gewählten Postfächer und meldet neue Nachrichten. Weitergegeben werden nur Verweise, nie Inhalte.',
+      },
+      edit: { min: 3, max: 1440 },
+      fields: {
+        mailboxes: {
+          type: 'text',
+          default: 'INBOX',
+          maxLength: 400,
+          placeholder: 'INBOX, Work',
+          label: { en: 'Mailboxes to watch', ru: 'Папки для наблюдения', de: 'Zu beobachtende Postfächer' },
+          help: {
+            en: 'Mailbox names separated by commas, up to 10. Names that do not exist are skipped.',
+            ru: 'Названия папок через запятую, не больше 10. Несуществующие папки пропускаются.',
+            de: 'Postfachnamen durch Kommas getrennt, höchstens 10. Nicht vorhandene werden übersprungen.',
+          },
+        },
+        skipBulk: {
+          type: 'toggle',
+          default: true,
+          label: {
+            en: 'Skip bulk and mailing-list mail',
+            ru: 'Пропускать рассылки и массовые письма',
+            de: 'Massen- und Listen-Mails überspringen',
+          },
+          help: {
+            en: 'Newsletters, mailing lists and automatic messages do not trigger a notification.',
+            ru: 'Рассылки, списки и автоматические письма не вызывают уведомлений.',
+            de: 'Newsletter, Mailinglisten und automatische Nachrichten lösen keine Benachrichtigung aus.',
+          },
+        },
+      },
+    },
   },
   hooks: ['verify'],
   form: {
@@ -358,7 +397,9 @@ export default m.implement({
   },
   jobs: {
     watch: async (_input, ctx) =>
-      serviceOn(ctx.instance.settings, 'mail') ? mailWatch(makeMailConfig(ctx.instance.settings), ctx) : undefined,
+      serviceOn(ctx.instance.settings, 'mail')
+        ? mailWatch(makeMailConfig(ctx.instance.settings), ctx, ctx.job?.fields ?? {})
+        : undefined,
   },
   hooks: {
     async verify(_input, ctx) {

@@ -15,7 +15,7 @@ import {
 
 const m = defineModule({
   id: 'school',
-  version: '2.1.0',
+  version: '2.2.0',
   api: 1,
   name: 'SchoolFox & WiBi',
   summary:
@@ -225,7 +225,16 @@ const m = defineModule({
     },
   },
   jobs: {
-    watch: { every: 150 },
+    watch: {
+      every: 150,
+      label: { en: 'Check for new notices', ru: 'Проверять новые сообщения', de: 'Neue Mitteilungen prüfen' },
+      help: {
+        en: 'Looks for new SchoolFox and WiBi notices and messages and notifies you.',
+        ru: 'Ищет новые сообщения SchoolFox и WiBi и уведомляет вас.',
+        de: 'Sucht nach neuen SchoolFox- und WiBi-Mitteilungen und benachrichtigt Sie.',
+      },
+      edit: { min: 30, max: 1440 },
+    },
   },
   hooks: ['verify'],
   form: {

@@ -13,7 +13,7 @@ Port of the v2 `school` custom connector to MMP/1 (`person`-only), supporting bo
 
 ## Watch Job
 
-- `jobs.watch` (`every: 150`, `optional: true`): polls configured accounts read-only. First run establishes a silent baseline in `ctx.state`; subsequent runs emit `ctx.notify("<platform>:<messageId>")` for newly discovered unread or unconfirmed notices.
+- `jobs.watch` (`every: 150`, always on; the owner may choose 30 min to 24 h in the console): polls configured accounts read-only. First run establishes a silent baseline in `ctx.state`; subsequent runs emit `ctx.notify("<platform>:<messageId>")` for newly discovered unread or unconfirmed notices.
 
 ## Sealed Credentials
 
