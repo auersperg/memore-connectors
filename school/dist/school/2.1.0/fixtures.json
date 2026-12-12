@@ -1,0 +1,882 @@
+[
+  {
+    "name": "verify logs in with sealed credentials + 2FA TOTP and discovers pupils",
+    "call": { "kind": "verify", "name": "verify" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-verify"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01",
+      "schoolfox_totp": "JBSWY3DPEHPK3PXP"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://api.schoolfox.com/api/Users/login",
+          "json": {
+            "username": "{{secret.schoolfox_username}}",
+            "password": "{{secret.schoolfox_password}}",
+            "applicationType": "SchoolFox"
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "token": "pending-2fa-jwt",
+            "user": { "id": "usr_parent_1", "twoFactorAuthActive": true }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://api.schoolfox.com/api/2fa/login",
+          "json": { "password": "{{totp.schoolfox_totp}}" }
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "token": "session-jwt-schoolfox-1",
+            "user": { "id": "usr_parent_1", "twoFactorAuthActive": false }
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/api/Common/Inventory"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [
+            {
+              "itemType": "Pupil",
+              "applicationType": "SchoolFox",
+              "isActive": true,
+              "pupilId": "pup_1",
+              "name": "Mark",
+              "schoolClassId": "cls_3b",
+              "schoolClassName": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ]
+        }
+      }
+    ],
+    "expect": { "writes": [], "notifications": [] }
+  },
+  {
+    "name": "accounts lists connected account and discovered pupils",
+    "call": { "kind": "tool", "name": "accounts" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:01:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-accounts"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [],
+    "expect": {
+      "output": {
+        "accounts": [
+          {
+            "id": "schoolfox",
+            "label": "Mark",
+            "platform": "schoolfox",
+            "status": "connected",
+            "lastCheckedAt": "2026-12-10T08:00:00Z",
+            "lastError": null,
+            "pupils": [
+              {
+                "pupilId": "pup_1",
+                "pupilName": "Mark",
+                "classId": "cls_3b",
+                "className": "3B",
+                "schoolId": "org_1",
+                "schoolName": "VS Musterstadt"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "messages lists notices read-only with German umlaut query filter",
+    "call": { "kind": "tool", "name": "messages" },
+    "input": { "unread": true, "query": "Ausfluege", "limit": 10 },
+    "env": {
+      "now": "2026-12-10T08:02:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-messages"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/tables/Messages?%24filter=Deleted+eq+false+and+SchoolClassId+eq+%27cls_3b%27+and+PupilId+eq+%27pup_1%27&%24top=50&%24skip=0&%24orderby=UpdatedAt+desc&%24inlinecount=allpages"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "count": 2,
+            "results": [
+              {
+                "id": "msg_101",
+                "title": "Ausflüge im Frühjahr",
+                "senderName": "Frau Huber",
+                "updatedAt": "2026-12-10T07:30:00Z",
+                "messageType": "Message",
+                "content": "<p>Bitte feste Schuhe mitbringen.</p>",
+                "isRead": false,
+                "isSigned": false,
+                "hasAttachments": true
+              },
+              {
+                "id": "msg_102",
+                "title": "Hausübung",
+                "senderName": "Frau Huber",
+                "updatedAt": "2026-12-09T12:00:00Z",
+                "messageType": "Message",
+                "content": "<p>Seite 12</p>",
+                "isRead": true,
+                "isSigned": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "messages": [
+          {
+            "accountId": "schoolfox",
+            "accountLabel": "Mark",
+            "platform": "schoolfox",
+            "messageId": "msg_101",
+            "sender": "Frau Huber",
+            "className": "3B",
+            "schoolName": "VS Musterstadt",
+            "date": "2026-12-10T07:30:00Z",
+            "messageType": "Message",
+            "subject": "Ausflüge im Frühjahr",
+            "snippet": "Bitte feste Schuhe mitbringen.",
+            "read": false,
+            "needsConfirmation": true,
+            "confirmed": false,
+            "hasAttachments": true
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "name": "read fetches full message, attachments, and auto-confirms plain read receipt",
+    "call": { "kind": "tool", "name": "read" },
+    "input": { "account": "schoolfox", "messageId": "msg_101" },
+    "env": {
+      "now": "2026-12-10T08:05:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-read-plain"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/tables/Messages/msg_101" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "msg_101",
+            "title": "Ausflüge im Frühjahr",
+            "senderName": "Frau Huber",
+            "schoolClassId": "cls_3b",
+            "pupilId": "pup_1",
+            "updatedAt": "2026-12-10T07:30:00Z",
+            "messageType": "Message",
+            "content": "<p>Bitte feste Schuhe mitbringen.</p>",
+            "isRead": false,
+            "isSigned": false,
+            "info": [
+              { "id": "rec_101", "messageId": "msg_101", "pupilId": "pup_1", "isRead": false, "signedByUserId": null, "signingDate": null }
+            ]
+          }
+        }
+      },
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/api/Files/Messages/msg_101" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [{ "name": "info.pdf", "size": 2048 }]
+        }
+      },
+      {
+        "request": {
+          "method": "PATCH",
+          "url": "https://api.schoolfox.com/tables/MessageRelatedPupils/rec_101",
+          "json": {
+            "id": "rec_101",
+            "messageId": "msg_101",
+            "pupilId": "pup_1",
+            "isRead": true,
+            "signedByUserId": "usr_parent_1",
+            "signingDate": "2026-12-10T08:05:00.000Z"
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": { "id": "rec_101", "isRead": true }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "accountId": "schoolfox",
+        "accountLabel": "Mark",
+        "platform": "schoolfox",
+        "messageId": "msg_101",
+        "sender": "Frau Huber",
+        "className": "3B",
+        "date": "2026-12-10T07:30:00Z",
+        "messageType": "Message",
+        "subject": "Ausflüge im Frühjahr",
+        "body": "Bitte feste Schuhe mitbringen.",
+        "truncated": false,
+        "read": true,
+        "needsConfirmation": false,
+        "confirmed": true,
+        "attachments": [{ "name": "info.pdf", "size": 2048 }]
+      }
+    }
+  },
+  {
+    "name": "read never auto-confirms surveys or polls and reports needsParentAction",
+    "call": { "kind": "tool", "name": "read" },
+    "input": { "account": "schoolfox", "messageId": "msg_poll_202" },
+    "env": {
+      "now": "2026-12-10T08:06:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-read-poll"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/tables/Messages/msg_poll_202" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "msg_poll_202",
+            "title": "Elternabend Terminwahl",
+            "senderName": "Frau Huber",
+            "schoolClassId": "cls_3b",
+            "updatedAt": "2026-12-10T07:40:00Z",
+            "messageType": "Survey",
+            "content": "<p>Bitte Termin wählen.</p>",
+            "isRead": false,
+            "isSigned": false,
+            "surveyOptions": ["Dienstag", "Mittwoch"]
+          }
+        }
+      },
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/api/Files/Messages/msg_poll_202" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": []
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "accountId": "schoolfox",
+        "accountLabel": "Mark",
+        "platform": "schoolfox",
+        "messageId": "msg_poll_202",
+        "sender": "Frau Huber",
+        "className": "3B",
+        "date": "2026-12-10T07:40:00Z",
+        "messageType": "Survey",
+        "subject": "Elternabend Terminwahl",
+        "body": "Bitte Termin wählen.",
+        "truncated": false,
+        "read": false,
+        "needsConfirmation": true,
+        "confirmed": false,
+        "attachments": [],
+        "needsParentAction": "This school message is a poll/survey that requires choosing options or answering questions. Please respond in the SchoolFox/WiBi app."
+      }
+    }
+  },
+  {
+    "name": "confirm refuses event RSVP with UNSUPPORTED",
+    "call": { "kind": "tool", "name": "confirm" },
+    "input": { "account": "schoolfox", "messageId": "msg_rsvp_303" },
+    "env": {
+      "now": "2026-12-10T08:07:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-confirm-rsvp"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/tables/Messages/msg_rsvp_303" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "id": "msg_rsvp_303",
+            "title": "Sommerfest",
+            "messageType": "Event",
+            "areParentsInvited": true,
+            "isRead": false,
+            "isSigned": false
+          }
+        }
+      }
+    ],
+    "expect": { "error": { "code": "UNSUPPORTED" } }
+  },
+  {
+    "name": "conversations lists teacher chats",
+    "call": { "kind": "tool", "name": "conversations" },
+    "input": { "account": "schoolfox", "limit": 10 },
+    "env": {
+      "now": "2026-12-10T08:08:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-convs"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/api/OrganizationsForConversations?applicationType=SchoolFox"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [{ "id": "org_1", "name": "VS Musterstadt" }]
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/tables/Conversations?%24filter=Deleted+eq+false+and+OrganizationId+eq+%27org_1%27&%24top=10&%24skip=0&%24inlinecount=allpages"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "count": 1,
+            "results": [
+              {
+                "id": "conv_9",
+                "topic": "Mathematik Nachhilfe",
+                "lastMessageAt": "2026-12-10T07:50:00Z",
+                "unreadCount": 1,
+                "isClosed": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "conversations": [
+          {
+            "accountId": "schoolfox",
+            "accountLabel": "Mark",
+            "platform": "schoolfox",
+            "conversationId": "conv_9",
+            "schoolId": "org_1",
+            "schoolName": "VS Musterstadt",
+            "topic": "Mathematik Nachhilfe",
+            "updatedAt": "2026-12-10T07:50:00Z",
+            "unreadCount": 1,
+            "isClosed": false
+          }
+        ],
+        "count": 1
+      }
+    }
+  },
+  {
+    "name": "attachment downloads binary file result",
+    "call": { "kind": "tool", "name": "attachment" },
+    "input": { "account": "schoolfox", "messageId": "msg_101", "attachmentName": "info.pdf" },
+    "env": {
+      "now": "2026-12-10T08:09:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": { "id": "p1", "role": "owner" },
+      "callId": "fx-school-attachment"
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": { "method": "GET", "url": "https://api.schoolfox.com/api/Files/Messages/msg_101" },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": [{ "name": "info.pdf", "size": 12 }]
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/api/Files/Messages/msg_101?fileName=info.pdf"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/pdf" },
+          "base64": "JVBERi0xLjQK"
+        }
+      }
+    ],
+    "expect": { "writes": [], "notifications": [] }
+  },
+  {
+    "name": "watch job establishes silent baseline on first run",
+    "call": { "kind": "job", "name": "watch" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:10:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-school-watch-baseline",
+      "scheduled": 1796890200000
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": false, "seen": [] }
+    },
+    "http": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/tables/Messages?%24filter=Deleted+eq+false+and+SchoolClassId+eq+%27cls_3b%27+and+PupilId+eq+%27pup_1%27&%24top=10&%24skip=0&%24orderby=UpdatedAt+desc&%24inlinecount=allpages"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "count": 1,
+            "results": [
+              { "id": "msg_101", "updatedAt": "2026-12-10T07:30:00Z", "isRead": false, "isSigned": false }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": { "notifications": [] }
+  },
+  {
+    "name": "watch job notifies new unread messages after baseline",
+    "call": { "kind": "job", "name": "watch" },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T10:40:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-school-watch-new",
+      "scheduled": 1796899200000
+    },
+    "settings": { "apiHost": "api.schoolfox.com" },
+    "secrets": {
+      "schoolfox_username": "parent@example.org",
+      "schoolfox_password": "canary-school-pass-01"
+    },
+    "state": {
+      "accounts": {
+        "schoolfox": {
+          "configured": true,
+          "token": "session-jwt-schoolfox-1",
+          "userId": "usr_parent_1",
+          "pupils": [
+            {
+              "pupilId": "pup_1",
+              "pupilName": "Mark",
+              "classId": "cls_3b",
+              "className": "3B",
+              "schoolId": "org_1",
+              "schoolName": "VS Musterstadt"
+            }
+          ],
+          "pupilsAt": 1796889600000,
+          "status": "connected",
+          "lastCheckedAt": "2026-12-10T08:00:00Z",
+          "lastError": null
+        },
+        "wibi": {
+          "configured": false,
+          "token": null,
+          "userId": null,
+          "pupils": [],
+          "pupilsAt": 0,
+          "status": "unconfigured",
+          "lastCheckedAt": null,
+          "lastError": null
+        }
+      },
+      "watch": { "baselined": true, "seen": ["schoolfox:msg_101"] }
+    },
+    "http": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.schoolfox.com/tables/Messages?%24filter=Deleted+eq+false+and+SchoolClassId+eq+%27cls_3b%27+and+PupilId+eq+%27pup_1%27&%24top=10&%24skip=0&%24orderby=UpdatedAt+desc&%24inlinecount=allpages"
+        },
+        "response": {
+          "status": 200,
+          "headers": { "content-type": "application/json" },
+          "json": {
+            "count": 2,
+            "results": [
+              { "id": "msg_205", "updatedAt": "2026-12-10T10:15:00Z", "isRead": false, "isSigned": false },
+              { "id": "msg_101", "updatedAt": "2026-12-10T07:30:00Z", "isRead": false, "isSigned": false }
+            ]
+          }
+        }
+      }
+    ],
+    "expect": {
+      "notifications": [{ "id": "schoolfox:msg_205", "kind": "item" }]
+    }
+  }
+]

@@ -14,7 +14,7 @@ import { buildDavBaseUrl, type DavClientConfig } from '../shared/dav-mail/dav.js
 
 const m = defineModule({
   id: 'caldav',
-  version: '1.0.0',
+  version: '1.1.0',
   api: 1,
   name: 'CalDAV Calendar',
   summary: 'Generic CalDAV calendar connector supporting events, recurrence, alarms, and time zones.',
@@ -59,6 +59,82 @@ const m = defineModule({
   },
   egress: [{ host: '@caldavHost', reads: ['PROPFIND /*', 'REPORT /*'] }],
   hooks: ['verify'],
+  form: {
+    "auth": {
+      "method": "credentials"
+    },
+    "groups": {
+      "server": {
+        "label": {
+          "en": "Server",
+          "ru": "Сервер",
+          "de": "Server"
+        }
+      },
+      "account": {
+        "label": {
+          "en": "Account",
+          "ru": "Аккаунт",
+          "de": "Konto"
+        }
+      }
+    },
+    "fields": {
+      "caldavHost": {
+        "type": "text",
+        "label": {
+          "en": "CalDAV server host",
+          "ru": "Сервер CalDAV",
+          "de": "CalDAV-Server"
+        },
+        "placeholder": "caldav.example.com",
+        "help": {
+          "en": "Host name only, without https:// (for example caldav.example.com).",
+          "ru": "Только имя хоста, без https:// (например, caldav.example.com).",
+          "de": "Nur der Hostname, ohne https:// (zum Beispiel caldav.example.com)."
+        },
+        "group": "server"
+      },
+      "basePath": {
+        "type": "text",
+        "label": {
+          "en": "Base path",
+          "ru": "Базовый путь",
+          "de": "Basispfad"
+        },
+        "placeholder": "/",
+        "help": {
+          "en": "Leave / unless your provider documents a path.",
+          "ru": "Оставьте /, если провайдер не указал другой путь.",
+          "de": "Bei / lassen, außer Ihr Anbieter nennt einen Pfad."
+        },
+        "group": "server"
+      },
+      "username": {
+        "type": "text",
+        "label": {
+          "en": "Username",
+          "ru": "Имя пользователя",
+          "de": "Benutzername"
+        },
+        "group": "account"
+      },
+      "password": {
+        "type": "password",
+        "label": {
+          "en": "Password",
+          "ru": "Пароль",
+          "de": "Passwort"
+        },
+        "help": {
+          "en": "If your provider uses two-factor sign-in, use an app password.",
+          "ru": "Если у провайдера двухфакторный вход, используйте пароль приложения.",
+          "de": "Bei Zwei-Faktor-Anmeldung ein App-Passwort verwenden."
+        },
+        "group": "account"
+      }
+    }
+  },
 });
 
 function makeConfig(settings: { readonly caldavHost: string; readonly basePath: string }): DavClientConfig {

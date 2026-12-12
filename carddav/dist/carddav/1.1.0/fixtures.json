@@ -1,0 +1,533 @@
+[
+  {
+    "name": "carddav-books",
+    "call": {
+      "kind": "op",
+      "name": "contacts@1.books"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cd-books-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "books": [
+          {
+            "id": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+            "name": "Contacts",
+            "primary": true,
+            "readOnly": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "carddav-search-german-folding",
+    "call": {
+      "kind": "op",
+      "name": "contacts@1.search"
+    },
+    "input": {
+      "query": "Mueller",
+      "fields": "compact",
+      "limit": 25
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cd-srch-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "REPORT",
+          "url": "https://contacts.example.com/addressbooks/alice/default/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/muller.vcf</D:href><D:propstat><D:prop><D:getetag>\"c1\"</D:getetag><C:address-data>BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-muller-1\r\nFN:Anna Müller\r\nN:Müller;Anna;;;\r\nORG:Vienna Studio;\r\nEMAIL;TYPE=INTERNET,HOME:anna@example.com\r\nTEL;TYPE=CELL:+436601234567\r\nNOTE:Pediatrician contact\r\nBDAY:1990-05-14\r\nEND:VCARD</C:address-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response><D:response><D:href>/addressbooks/alice/default/family-grp.vcf</D:href><D:propstat><D:prop><D:getetag>\"g1\"</D:getetag><C:address-data>BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-grp-family\r\nFN:Family\r\nN:Family;;;;\r\nX-ADDRESSBOOKSERVER-KIND:group\r\nX-ADDRESSBOOKSERVER-MEMBER:urn:uuid:uid-muller-1\r\nEND:VCARD</C:address-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "contacts": [
+          {
+            "id": "WyJodHRwczovL2NvbnRhY3RzLmV4YW1wbGUuY29tL2FkZHJlc3Nib29rcy9hbGljZS9kZWZhdWx0LyIsIm11bGxlci52Y2YiXQ",
+            "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+            "displayName": "Anna Müller",
+            "givenName": "Anna",
+            "familyName": "Müller",
+            "organization": "Vienna Studio",
+            "emails": [
+              "anna@example.com"
+            ],
+            "phones": [
+              "+436601234567"
+            ],
+            "etag": "\"c1\""
+          }
+        ],
+        "truncated": false
+      }
+    }
+  },
+  {
+    "name": "carddav-get-with-raw-vcard3",
+    "call": {
+      "kind": "op",
+      "name": "contacts@1.get"
+    },
+    "input": {
+      "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+      "contactId": "WyJodHRwczovL2NvbnRhY3RzLmV4YW1wbGUuY29tL2FkZHJlc3Nib29rcy9hbGljZS9kZWZhdWx0LyIsIm11bGxlci52Y2YiXQ"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cd-get-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://contacts.example.com/addressbooks/alice/default/muller.vcf"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "etag": "\"c1\"",
+            "content-type": "text/vcard"
+          },
+          "text": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-muller-1\r\nFN:Anna Müller\r\nN:Müller;Anna;;;\r\nORG:Vienna Studio;\r\nEMAIL;TYPE=INTERNET,HOME:anna@example.com\r\nTEL;TYPE=CELL:+436601234567\r\nNOTE:Pediatrician contact\r\nBDAY:1990-05-14\r\nEND:VCARD"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "WyJodHRwczovL2NvbnRhY3RzLmV4YW1wbGUuY29tL2FkZHJlc3Nib29rcy9hbGljZS9kZWZhdWx0LyIsIm11bGxlci52Y2YiXQ",
+        "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+        "displayName": "Anna Müller",
+        "givenName": "Anna",
+        "familyName": "Müller",
+        "organization": "Vienna Studio",
+        "emails": [
+          "anna@example.com"
+        ],
+        "phones": [
+          "+436601234567"
+        ],
+        "etag": "\"c1\"",
+        "note": "Pediatrician contact",
+        "birthday": "1990-05-14",
+        "raw": "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-muller-1\r\nFN:Anna Müller\r\nN:Müller;Anna;;;\r\nORG:Vienna Studio;\r\nEMAIL;TYPE=INTERNET,HOME:anna@example.com\r\nTEL;TYPE=CELL:+436601234567\r\nNOTE:Pediatrician contact\r\nBDAY:1990-05-14\r\nEND:VCARD"
+      }
+    }
+  },
+  {
+    "name": "carddav-groups-list-and-members",
+    "call": {
+      "kind": "op",
+      "name": "contacts@1.groups_list"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cd-grp-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "REPORT",
+          "url": "https://contacts.example.com/addressbooks/alice/default/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/muller.vcf</D:href><D:propstat><D:prop><D:getetag>\"c1\"</D:getetag><C:address-data>BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-muller-1\r\nFN:Anna Müller\r\nN:Müller;Anna;;;\r\nORG:Vienna Studio;\r\nEMAIL;TYPE=INTERNET,HOME:anna@example.com\r\nTEL;TYPE=CELL:+436601234567\r\nNOTE:Pediatrician contact\r\nBDAY:1990-05-14\r\nEND:VCARD</C:address-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response><D:response><D:href>/addressbooks/alice/default/family-grp.vcf</D:href><D:propstat><D:prop><D:getetag>\"g1\"</D:getetag><C:address-data>BEGIN:VCARD\r\nVERSION:3.0\r\nUID:uid-grp-family\r\nFN:Family\r\nN:Family;;;;\r\nX-ADDRESSBOOKSERVER-KIND:group\r\nX-ADDRESSBOOKSERVER-MEMBER:urn:uuid:uid-muller-1\r\nEND:VCARD</C:address-data></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "groups": [
+          {
+            "id": "WyJodHRwczovL2NvbnRhY3RzLmV4YW1wbGUuY29tL2FkZHJlc3Nib29rcy9hbGljZS9kZWZhdWx0LyIsImZhbWlseS1ncnAudmNmIl0",
+            "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+            "name": "Family",
+            "memberCount": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "carddav-create",
+    "call": {
+      "kind": "op",
+      "name": "contacts@1.create"
+    },
+    "input": {
+      "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+      "displayName": "Dr. Karl Weber",
+      "emails": [
+        "weber@example.com"
+      ]
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-cd-cr-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "url": "https://contacts.example.com/addressbooks/alice/default/memore-fx-cd-cr-01.vcf"
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "etag": "\"c-new\""
+          }
+        }
+      }
+    ],
+    "expect": {
+      "output": {
+        "id": "WyJodHRwczovL2NvbnRhY3RzLmV4YW1wbGUuY29tL2FkZHJlc3Nib29rcy9hbGljZS9kZWZhdWx0LyIsIm1lbW9yZS1meC1jZC1jci0wMS52Y2YiXQ",
+        "bookId": "aHR0cHM6Ly9jb250YWN0cy5leGFtcGxlLmNvbS9hZGRyZXNzYm9va3MvYWxpY2UvZGVmYXVsdC8",
+        "etag": "\"c-new\""
+      }
+    }
+  },
+  {
+    "name": "carddav-verify",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": null,
+      "callId": "fx-cd-ver-01"
+    },
+    "settings": {
+      "carddavHost": "contacts.example.com"
+    },
+    "secrets": {
+      "username": "alice@example.com",
+      "password": "test-carddav-password-1234"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/principals/alice/</D:href></D:current-user-principal></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/principals/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/addressbooks/alice/</D:href></C:addressbook-home-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      },
+      {
+        "request": {
+          "method": "PROPFIND",
+          "url": "https://contacts.example.com/addressbooks/alice/"
+        },
+        "response": {
+          "status": 207,
+          "headers": {
+            "content-type": "application/xml; charset=utf-8"
+          },
+          "text": "<?xml version=\"1.0\"?><D:multistatus xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:carddav\"><D:response><D:href>/addressbooks/alice/default/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname><D:current-user-privilege-set><D:privilege><D:all/></D:privilege></D:current-user-privilege-set></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"
+        }
+      }
+    ],
+    "expect": {}
+  }
+]

@@ -1,0 +1,389 @@
+[
+  {
+    "name": "verify refuses a malformed token without network",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-malformed"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "canary-not-a-service-account-token"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "verify maps a 401 at SRP start to UNAUTHORIZED",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-401"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "verify reaches 1password.eu sign-in addresses (declared read POST)",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-eu"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuZXUiLCJlbWFpbCI6ImZpeHR1cmVAMXBhc3N3b3Jkc2VydmljZWFjY291bnRzLmNvbSIsInNlY3JldEtleSI6IkEzQUJDREVGR0hKS0xNTlBRUlNUVldYWVoyMzQ1Njc4OUEiLCJzcnBYIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsIm11ayI6eyJrdHkiOiJvY3QiLCJraWQiOiJtcCIsImsiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIiwiZXh0Ijp0cnVlLCJrZXlfb3BzIjpbImVuY3J5cHQiLCJkZWNyeXB0Il0sImFsZyI6IkEyNTZHQ00ifSwidXNlckF1dGgiOnsiYWxnIjoiUEJFUzJnLUhTMjU2IiwiaXRlcmF0aW9ucyI6NjUwMDAwLCJtZXRob2QiOiJTUlBnLTQwOTYiLCJzYWx0IjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSJ9LCJkZXZpY2VVdWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoiLCJ0aHJvdHRsZVNlY3JldCI6eyJzZWVkIjoiMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZiIsInV1aWQiOiJhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eiJ9fQ"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.eu/api/v3/auth/start"
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "vaults maps a 429 to RATE_LIMITED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.vaults"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-vaults-429"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 429,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "RATE_LIMITED"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "items maps a 500 to UNAVAILABLE, not UNAUTHORIZED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.items"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "limit": 20
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-items-500"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 500,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "UNAVAILABLE"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "an undeclared sign-in host is refused by the gate as FORBIDDEN, not UNAUTHORIZED",
+    "call": {
+      "kind": "verify",
+      "name": "verify"
+    },
+    "input": {},
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-verify-undeclared"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoic2lnbmluLmV4YW1wbGUuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "FORBIDDEN"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "item rejects an invalid item id before any request",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.item"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "../etc"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-item-bad-id"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "update without changes is INVALID_INPUT",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.update"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "itm0000000000000000000001"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-update-empty"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "create refuses an unsupported category before any request",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.create"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "title": "Fixture",
+      "category": "spaceship"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-create-bad-category"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [],
+    "expect": {
+      "error": {
+        "code": "INVALID_INPUT"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  },
+  {
+    "name": "reveal maps a 401 at SRP start to UNAUTHORIZED",
+    "call": {
+      "kind": "op",
+      "name": "vault@1.reveal"
+    },
+    "input": {
+      "vaultId": "vlt0000000000000000000001",
+      "itemId": "itm0000000000000000000001",
+      "field": "password"
+    },
+    "env": {
+      "now": "2026-12-10T08:00:00Z",
+      "timeZone": "Europe/Vienna",
+      "scope": "person",
+      "caller": {
+        "id": "p1",
+        "role": "owner"
+      },
+      "callId": "fx-op-reveal-401"
+    },
+    "settings": {},
+    "secrets": {
+      "token": "ops_eyJzaWduSW5BZGRyZXNzIjoiZml4dHVyZS4xcGFzc3dvcmQuY29tIiwiZW1haWwiOiJmaXh0dXJlQDFwYXNzd29yZHNlcnZpY2VhY2NvdW50cy5jb20iLCJzZWNyZXRLZXkiOiJBM0FCQ0RFRkdISktMTU5QUVJTVFZXWFlaMjM0NTY3ODlBIiwic3JwWCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJtdWsiOnsia3R5Ijoib2N0Iiwia2lkIjoibXAiLCJrIjoiQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImV4dCI6dHJ1ZSwia2V5X29wcyI6WyJlbmNyeXB0IiwiZGVjcnlwdCJdLCJhbGciOiJBMjU2R0NNIn0sInVzZXJBdXRoIjp7ImFsZyI6IlBCRVMyZy1IUzI1NiIsIml0ZXJhdGlvbnMiOjY1MDAwMCwibWV0aG9kIjoiU1JQZy00MDk2Iiwic2FsdCI6IkFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifSwiZGV2aWNlVXVpZCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6IiwidGhyb3R0bGVTZWNyZXQiOnsic2VlZCI6IjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYiLCJ1dWlkIjoiYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoifX0"
+    },
+    "http": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "https://fixture.1password.com/api/v3/auth/start"
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "json": {}
+        }
+      }
+    ],
+    "expect": {
+      "error": {
+        "code": "UNAUTHORIZED"
+      },
+      "writes": [],
+      "notifications": []
+    }
+  }
+]

@@ -2,7 +2,7 @@
 // Implements calendar@1, contacts@1, and mail@1 with iCloud host presets
 // and a single Apple ID + app-specific password.
 
-import { defineModule } from '@memore/module';
+import { defineModule, ModuleError } from '@memore/module';
 import {
   caldavCalendars,
   caldavCreate,
@@ -59,7 +59,7 @@ const ICLOUD_CARDDAV_CFG: DavClientConfig = {
 
 const m = defineModule({
   id: 'icloud',
-  version: '1.0.0',
+  version: '1.1.0',
   api: 1,
   name: 'Apple iCloud',
   summary: 'Unified Apple iCloud Calendar, Contacts, and Mail using one app-specific password.',
@@ -114,6 +114,9 @@ const m = defineModule({
         default: true,
         title: 'Save sent copy to Sent Messages',
       },
+      calendar: { type: 'boolean', default: true, title: 'Use iCloud Calendar' },
+      contacts: { type: 'boolean', default: true, title: 'Use iCloud Contacts' },
+      mail: { type: 'boolean', default: true, title: 'Use iCloud Mail' },
     },
     additionalProperties: false,
   },
@@ -146,6 +149,127 @@ const m = defineModule({
     watch: { every: 3, optional: true, timely: true },
   },
   hooks: ['verify'],
+  form: {
+    "auth": {
+      "method": "credentials"
+    },
+    "groups": {
+      "account": {
+        "label": {
+          "en": "Apple account",
+          "ru": "Аккаунт Apple",
+          "de": "Apple-Account"
+        }
+      },
+      "services": {
+        "label": {
+          "en": "Services",
+          "ru": "Сервисы",
+          "de": "Dienste"
+        }
+      },
+      "sending": {
+        "label": {
+          "en": "Sending mail",
+          "ru": "Отправка почты",
+          "de": "E-Mail-Versand"
+        }
+      }
+    },
+    "fields": {
+      "username": {
+        "type": "email",
+        "label": {
+          "en": "Apple ID email",
+          "ru": "Почта Apple ID",
+          "de": "Apple-ID (E-Mail)"
+        },
+        "placeholder": "name@icloud.com",
+        "help": {
+          "en": "The email address you sign in to Apple with.",
+          "ru": "Адрес, с которым вы входите в Apple.",
+          "de": "Die E-Mail-Adresse, mit der Sie sich bei Apple anmelden."
+        },
+        "group": "account"
+      },
+      "password": {
+        "type": "password",
+        "label": {
+          "en": "App-specific password",
+          "ru": "Пароль приложения",
+          "de": "App-spezifisches Passwort"
+        },
+        "placeholder": "xxxx-xxxx-xxxx-xxxx",
+        "help": {
+          "en": "Not your Apple ID password. Create one under Sign-In and Security → App-Specific Passwords.",
+          "ru": "Не пароль Apple ID. Создайте его в разделе «Вход и безопасность» → «Пароли приложений».",
+          "de": "Nicht Ihr Apple-ID-Passwort. Erstellen Sie eines unter „Anmeldung und Sicherheit“ → „App-spezifische Passwörter“."
+        },
+        "link": "https://appleid.apple.com/account/manage",
+        "group": "account"
+      },
+      "calendar": {
+        "type": "toggle",
+        "label": {
+          "en": "Calendar",
+          "ru": "Календарь",
+          "de": "Kalender"
+        },
+        "group": "services"
+      },
+      "contacts": {
+        "type": "toggle",
+        "label": {
+          "en": "Contacts",
+          "ru": "Контакты",
+          "de": "Kontakte"
+        },
+        "group": "services"
+      },
+      "mail": {
+        "type": "toggle",
+        "label": {
+          "en": "Mail",
+          "ru": "Почта",
+          "de": "E-Mail"
+        },
+        "group": "services"
+      },
+      "fromAddress": {
+        "type": "email",
+        "label": {
+          "en": "Send from",
+          "ru": "Адрес отправителя",
+          "de": "Absenderadresse"
+        },
+        "placeholder": "name@icloud.com",
+        "help": {
+          "en": "An iCloud address or alias of this Apple ID.",
+          "ru": "Адрес iCloud или псевдоним этого Apple ID.",
+          "de": "Eine iCloud-Adresse oder ein Alias dieser Apple-ID."
+        },
+        "group": "sending"
+      },
+      "fromName": {
+        "type": "text",
+        "label": {
+          "en": "Sender name",
+          "ru": "Имя отправителя",
+          "de": "Absendername"
+        },
+        "group": "sending"
+      },
+      "saveSentCopy": {
+        "type": "toggle",
+        "label": {
+          "en": "Save a copy in Sent Messages",
+          "ru": "Сохранять копию в «Отправленных»",
+          "de": "Kopie in „Gesendet“ speichern"
+        },
+        "group": "sending"
+      }
+    }
+  },
 });
 
 function makeMailConfig(settings: {
@@ -162,17 +286,46 @@ function makeMailConfig(settings: {
   };
 }
 
+type Service = 'calendar' | 'contacts' | 'mail';
+const SERVICE_NAME: Record<Service, string> = {
+  calendar: 'iCloud Calendar',
+  contacts: 'iCloud Contacts',
+  mail: 'iCloud Mail',
+};
+
+/** Per-service switches on the instance page; absent (older instances) means on. */
+function serviceOn(settings: { readonly [k in Service]?: boolean }, service: Service): boolean {
+  return settings[service] !== false;
+}
+
+function requireService(settings: { readonly [k in Service]?: boolean }, service: Service): void {
+  if (!serviceOn(settings, service))
+    throw new ModuleError('UNSUPPORTED', `${SERVICE_NAME[service]} is switched off for this iCloud instance.`);
+}
+
+/** Wraps every op of one contract so it refuses while that service is switched off. */
+function guarded<O extends Record<string, (input: never, ctx: never) => unknown>>(service: Service, ops: O): O {
+  const out: Record<string, unknown> = {};
+  for (const [name, fn] of Object.entries(ops)) {
+    out[name] = (input: never, ctx: never) => {
+      requireService((ctx as { instance: { settings: { [k in Service]?: boolean } } }).instance.settings, service);
+      return fn(input, ctx);
+    };
+  }
+  return out as O;
+}
+
 export default m.implement({
   ops: {
-    'calendar@1': {
+    'calendar@1': guarded('calendar', {
       calendars: (_input, ctx) => caldavCalendars(ICLOUD_CALDAV_CFG, ctx),
       events: (input, ctx) => caldavEvents(ICLOUD_CALDAV_CFG, input, ctx),
       event: (input, ctx) => caldavEvent(ICLOUD_CALDAV_CFG, input, ctx),
       create: (input, ctx) => caldavCreate(ICLOUD_CALDAV_CFG, input, ctx),
       update: (input, ctx) => caldavUpdate(ICLOUD_CALDAV_CFG, input, ctx),
       delete: (input, ctx) => caldavDelete(ICLOUD_CALDAV_CFG, input, ctx),
-    },
-    'contacts@1': {
+    }),
+    'contacts@1': guarded('contacts', {
       books: (_input, ctx) => carddavBooks(ICLOUD_CARDDAV_CFG, ctx),
       search: (input, ctx) => carddavSearch(ICLOUD_CARDDAV_CFG, input, ctx),
       get: (input, ctx) => carddavGet(ICLOUD_CARDDAV_CFG, input, ctx),
@@ -190,8 +343,8 @@ export default m.implement({
         carddavGroupsMutateMembers(ICLOUD_CARDDAV_CFG, input, 'remove', ctx),
       delete: (input, ctx) => carddavDelete(ICLOUD_CARDDAV_CFG, input, ctx),
       restore: (input, ctx) => carddavRestore(ICLOUD_CARDDAV_CFG, input, ctx),
-    },
-    'mail@1': {
+    }),
+    'mail@1': guarded('mail', {
       mailboxes: (_input, ctx) => mailMailboxes(makeMailConfig(ctx.instance.settings), ctx),
       search: (input, ctx) => mailSearch(makeMailConfig(ctx.instance.settings), input, ctx),
       read: (input, ctx) => mailRead(makeMailConfig(ctx.instance.settings), input, ctx),
@@ -201,16 +354,18 @@ export default m.implement({
       flag: (input, ctx) => mailFlag(makeMailConfig(ctx.instance.settings), input, ctx),
       archive: (input, ctx) => mailArchive(makeMailConfig(ctx.instance.settings), input, ctx),
       send: (input, ctx) => mailSend(makeMailConfig(ctx.instance.settings), input, ctx),
-    },
+    }),
   },
   jobs: {
-    watch: (_input, ctx) => mailWatch(makeMailConfig(ctx.instance.settings), ctx),
+    watch: async (_input, ctx) =>
+      serviceOn(ctx.instance.settings, 'mail') ? mailWatch(makeMailConfig(ctx.instance.settings), ctx) : undefined,
   },
   hooks: {
     async verify(_input, ctx) {
-      await verifyCaldav(ICLOUD_CALDAV_CFG, ctx);
-      await verifyCarddav(ICLOUD_CARDDAV_CFG, ctx);
-      await verifyMail(makeMailConfig(ctx.instance.settings), ctx);
+      const st = ctx.instance.settings;
+      if (serviceOn(st, 'calendar')) await verifyCaldav(ICLOUD_CALDAV_CFG, ctx);
+      if (serviceOn(st, 'contacts')) await verifyCarddav(ICLOUD_CARDDAV_CFG, ctx);
+      if (serviceOn(st, 'mail')) await verifyMail(makeMailConfig(st), ctx);
     },
   },
 });

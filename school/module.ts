@@ -15,7 +15,7 @@ import {
 
 const m = defineModule({
   id: 'school',
-  version: '2.0.0',
+  version: '2.1.0',
   api: 1,
   name: 'SchoolFox & WiBi',
   summary:
@@ -228,6 +228,115 @@ const m = defineModule({
     watch: { every: 150 },
   },
   hooks: ['verify'],
+  form: {
+    "auth": {
+      "method": "credentials"
+    },
+    "groups": {
+      "schoolfox": {
+        "label": {
+          "en": "SchoolFox",
+          "ru": "SchoolFox",
+          "de": "SchoolFox"
+        }
+      },
+      "wibi": {
+        "label": {
+          "en": "WiBi (Wiener Bildungspost)",
+          "ru": "WiBi (Wiener Bildungspost)",
+          "de": "WiBi (Wiener Bildungspost)"
+        }
+      },
+      "advanced": {
+        "label": {
+          "en": "Advanced",
+          "ru": "Дополнительно",
+          "de": "Erweitert"
+        }
+      }
+    },
+    "fields": {
+      "schoolfox_username": {
+        "type": "text",
+        "label": {
+          "en": "Email or username",
+          "ru": "Почта или имя пользователя",
+          "de": "E-Mail oder Benutzername"
+        },
+        "group": "schoolfox"
+      },
+      "schoolfox_password": {
+        "type": "password",
+        "label": {
+          "en": "Password",
+          "ru": "Пароль",
+          "de": "Passwort"
+        },
+        "group": "schoolfox"
+      },
+      "schoolfox_totp": {
+        "type": "password",
+        "label": {
+          "en": "2FA setup key (optional)",
+          "ru": "Ключ 2FA (необязательно)",
+          "de": "2FA-Einrichtungsschlüssel (optional)"
+        },
+        "help": {
+          "en": "Only if two-factor sign-in is on: the setup key shown when you enabled it, not a 6-digit code.",
+          "ru": "Только при включённой двухфакторной защите: ключ настройки, а не 6-значный код.",
+          "de": "Nur bei aktivierter Zwei-Faktor-Anmeldung: der Einrichtungsschlüssel, kein 6-stelliger Code."
+        },
+        "group": "schoolfox"
+      },
+      "wibi_username": {
+        "type": "text",
+        "label": {
+          "en": "Email or username",
+          "ru": "Почта или имя пользователя",
+          "de": "E-Mail oder Benutzername"
+        },
+        "group": "wibi"
+      },
+      "wibi_password": {
+        "type": "password",
+        "label": {
+          "en": "Password",
+          "ru": "Пароль",
+          "de": "Passwort"
+        },
+        "group": "wibi"
+      },
+      "wibi_totp": {
+        "type": "password",
+        "label": {
+          "en": "2FA setup key (optional)",
+          "ru": "Ключ 2FA (необязательно)",
+          "de": "2FA-Einrichtungsschlüssel (optional)"
+        },
+        "help": {
+          "en": "Only if two-factor sign-in is on: the setup key shown when you enabled it, not a 6-digit code.",
+          "ru": "Только при включённой двухфакторной защите: ключ настройки, а не 6-значный код.",
+          "de": "Nur bei aktivierter Zwei-Faktor-Anmeldung: der Einrichtungsschlüssel, kein 6-stelliger Code."
+        },
+        "group": "wibi"
+      },
+      "apiHost": {
+        "type": "text",
+        "label": {
+          "en": "API host",
+          "ru": "Хост API",
+          "de": "API-Host"
+        },
+        "placeholder": "api.schoolfox.com",
+        "help": {
+          "en": "Leave the default unless support tells you otherwise.",
+          "ru": "Оставьте значение по умолчанию, если поддержка не сказала иначе.",
+          "de": "Standard beibehalten, außer der Support sagt etwas anderes."
+        },
+        "group": "advanced"
+      }
+    }
+  },
 });
 
 function toSchoolCtx(ctx: {

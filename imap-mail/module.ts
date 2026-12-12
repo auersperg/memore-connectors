@@ -18,7 +18,7 @@ import {
 
 const m = defineModule({
   id: 'imap-mail',
-  version: '1.0.0',
+  version: '1.1.0',
   api: 1,
   name: 'IMAP/SMTP Mail',
   summary: 'Generic IMAP (993 TLS) and SMTP (587 STARTTLS) mail connector with inbox watch.',
@@ -89,6 +89,117 @@ const m = defineModule({
     watch: { every: 3, optional: true, timely: true },
   },
   hooks: ['verify'],
+  form: {
+    "auth": {
+      "method": "credentials"
+    },
+    "groups": {
+      "server": {
+        "label": {
+          "en": "Server",
+          "ru": "Сервер",
+          "de": "Server"
+        }
+      },
+      "account": {
+        "label": {
+          "en": "Account",
+          "ru": "Аккаунт",
+          "de": "Konto"
+        }
+      },
+      "sending": {
+        "label": {
+          "en": "Sending",
+          "ru": "Отправка",
+          "de": "Versand"
+        }
+      }
+    },
+    "fields": {
+      "imapHost": {
+        "type": "text",
+        "label": {
+          "en": "IMAP server host",
+          "ru": "Сервер IMAP",
+          "de": "IMAP-Server"
+        },
+        "placeholder": "imap.example.com",
+        "help": {
+          "en": "Host name only, without https:// (for example imap.example.com).",
+          "ru": "Только имя хоста, без https:// (например, imap.example.com).",
+          "de": "Nur der Hostname, ohne https:// (zum Beispiel imap.example.com)."
+        },
+        "group": "server"
+      },
+      "smtpHost": {
+        "type": "text",
+        "label": {
+          "en": "SMTP server host",
+          "ru": "Сервер SMTP",
+          "de": "SMTP-Server"
+        },
+        "placeholder": "smtp.example.com",
+        "help": {
+          "en": "Host name only, without https:// (for example smtp.example.com).",
+          "ru": "Только имя хоста, без https:// (например, smtp.example.com).",
+          "de": "Nur der Hostname, ohne https:// (zum Beispiel smtp.example.com)."
+        },
+        "group": "server"
+      },
+      "username": {
+        "type": "text",
+        "label": {
+          "en": "Email address or username",
+          "ru": "Адрес почты или имя пользователя",
+          "de": "E-Mail-Adresse oder Benutzername"
+        },
+        "group": "account"
+      },
+      "password": {
+        "type": "password",
+        "label": {
+          "en": "Password or app password",
+          "ru": "Пароль или пароль приложения",
+          "de": "Passwort oder App-Passwort"
+        },
+        "help": {
+          "en": "If your provider uses two-factor sign-in, use an app password.",
+          "ru": "Если у провайдера двухфакторный вход, используйте пароль приложения.",
+          "de": "Bei Zwei-Faktor-Anmeldung ein App-Passwort verwenden."
+        },
+        "group": "account"
+      },
+      "fromAddress": {
+        "type": "email",
+        "label": {
+          "en": "Sender address",
+          "ru": "Адрес отправителя",
+          "de": "Absenderadresse"
+        },
+        "placeholder": "you@example.com",
+        "group": "sending"
+      },
+      "fromName": {
+        "type": "text",
+        "label": {
+          "en": "Sender name",
+          "ru": "Имя отправителя",
+          "de": "Absendername"
+        },
+        "group": "sending"
+      },
+      "saveSentCopy": {
+        "type": "toggle",
+        "label": {
+          "en": "Save a copy in Sent",
+          "ru": "Сохранять копию в «Отправленных»",
+          "de": "Kopie in „Gesendet“ speichern"
+        },
+        "group": "sending"
+      }
+    }
+  },
 });
 
 function makeConfig(settings: {

@@ -22,7 +22,7 @@ const READ_POSTS = ['POST /api/v3/auth/start', 'POST /api/v2/auth', 'POST /api/v
 
 const m = defineModule({
   id: '1password',
-  version: '3.1.0',
+  version: '3.2.0',
   api: 1,
   name: '1Password',
   summary:
@@ -48,6 +48,28 @@ const m = defineModule({
     { host: '*.1password.ca', reads: READ_POSTS },
   ],
   hooks: ['verify'],
+  form: {
+    "auth": {
+      "method": "credentials"
+    },
+    "fields": {
+      "token": {
+        "type": "password",
+        "label": {
+          "en": "Service account token",
+          "ru": "Токен сервисного аккаунта",
+          "de": "Token des Dienstkontos"
+        },
+        "placeholder": "ops_…",
+        "help": {
+          "en": "Create a service account in 1Password (Developer → Service Accounts) with read access to the vaults you want, then paste its token.",
+          "ru": "Создайте сервисный аккаунт в 1Password (Developer → Service Accounts) с доступом к нужным сейфам и вставьте его токен.",
+          "de": "Erstellen Sie in 1Password ein Dienstkonto (Developer → Service Accounts) mit Zugriff auf die gewünschten Tresore und fügen Sie dessen Token ein."
+        },
+        "link": "https://developer.1password.com/docs/service-accounts/get-started/"
+      }
+    }
+  },
 });
 
 type Ctx = Parameters<NonNullable<Parameters<typeof m.implement>[0]['hooks']>['verify']>[1];
